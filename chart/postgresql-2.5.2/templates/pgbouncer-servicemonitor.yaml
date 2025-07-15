@@ -1,0 +1,24 @@
+{{- if and (eq .Values.enableConnectionPooler true) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  generation: 1
+  labels:
+    app: {{ include "pgsql.fullname" . }}-pgbouncer-exporter-monitor
+    spilo-role: master
+  name: {{ include "pgsql.fullname" . }}-pgbouncer-exporter-monitor
+spec:
+  endpoints:
+    - port: {{ include "pgsql.fullname" . }}-pgbouncer-exporter
+      interval: 15s
+      scrapeTimeout: 10s
+      relabelings:
+        - replacement: pgsql-pooler
+          targetLabel: middleware
+        - sourceLabels: [service]
+          replacement: {{ include "pgsql.fullname" . }}-pgbouncer
+          targetLabel: service
+  selector:
+    matchLabels:
+      connection-pooler:  {{ include "pgsql.fullname" . }}-pgbouncer
+{{- end }}

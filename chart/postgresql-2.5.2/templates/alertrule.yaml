@@ -1,0 +1,191 @@
+{{- if and (.Values.monitor.enableAlert) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    prometheus: k8s
+    role: alert-rules
+  name: {{ include "pgsql.fullname" . }}
+spec:
+  groups:
+  - name: postgresql-exporter
+    rules:
+    - alert: PostgresqlExporterDown
+      annotations:
+        alertLevel: warning
+        message: "PostgreSQL Exporter is down. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }})"
+        metric: up
+        product: harmonycloud
+        service: metrics
+      expr: up{service='{{ include "pgsql.fullname" . }}'} == 0
+      for: 5m
+      labels:
+        severity: warning
+  - name: postgresql-alerts
+    rules:
+      - alert: PostgresqlDown
+        expr: pg_up{service='{{ include "pgsql.fullname" . }}'} == 0 or kube_pod_container_status_running{container="postgres", namespace='{{ .Release.Namespace }}', pod=~"{{ include "pgsql.fullname" . }}-[0-9]"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          alertLevel: critical
+          product: harmonycloud
+          message: "PostgreSQL instance is down. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})"
+
+      - alert: PostgresqlHighConnections
+        expr: sum by (pod) (pg_stat_activity_count{datname!~"template.*",service='{{ include "pgsql.fullname" . }}'}) > (sum by (pod) (pg_settings_max_connections{datname!~"template.*",service='{{ include "pgsql.fullname" . }}'}) - sum by (pod) (pg_settings_superuser_reserved_connections{datname!~"template.*",service='{{ include "pgsql.fullname" . }}'})) * 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          alertLevel: warning
+          product: harmonycloud
+          message: 'PostgreSQL instance has too many connections (> 80%), number of current connections: {{ `{{ $value }}` }}. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+
+#      - alert: PostgresqlSlowQueries
+#        expr: avg(pg_stat_activity_max_tx_duration{service='{{ include "pgsql.fullname" . }}', datname!~"template.*"}) by (pod,datname) > 2 * 60
+#        for: 5m
+#        labels:
+#          severity: warning
+#        annotations:
+#          alertLevel: warning
+#          product: harmonycloud
+#          message: 'PostgreSQL instance has slow queries lasting more than 2 minutes, current_value={{ `{{ $value }}` }}. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.datname }}`}})'
+
+      - alert: Postgresql_deadlocks
+        expr: increase(pg_stat_database_deadlocks{service='{{ include "pgsql.fullname" . }}', datname!~"template.*|postgres"}[1m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          alertLevel: warning
+          product: harmonycloud
+          message: 'PostgreSQL instance has too many dead locks, current_value={{ `{{ $value }}` }}. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.datname }}`}})'
+
+      - alert: PostgresqlUnusedReplicationSlot
+        expr: pg_replication_slots_active{service='{{ include "pgsql.fullname" . }}'} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          alertLevel: warning
+          product: harmonycloud
+          message: "PostgreSQL instance has unused replication slot. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})"
+
+
+      - alert: PostgresqlTooManyLocksAcquired
+        expr: ((sum (pg_locks_count)) * 100 / (pg_settings_max_locks_per_transaction{service='{{ include "pgsql.fullname" . }}'} * pg_settings_max_connections{service='{{ include "pgsql.fullname" . }}'})) > 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          alertLevel: warning
+          product: harmonycloud
+          message: 'PostgreSQL instance has too many locks acquired, occupies {{ `{{ printf "%.0f" $value }}` }}% of the pg_settings_max_locks_per_transaction. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+
+      - alert: PostgresqlVolumeUsage70
+        expr:  (100* kube_persistentvolumeclaim_info{namespace='{{ .Release.Namespace }}', persistentvolumeclaim=~"pgdata-{{ include "pgsql.fullname" . }}-[0-9]"}) * on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > 70
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          alertLevel: warning
+          product: harmonycloud
+          message: 'The disk usage of PostgreSQL has exceeded 70%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
+
+      - alert: PostgresqlVolumeUsage85
+        expr:  (100* kube_persistentvolumeclaim_info{namespace='{{ .Release.Namespace }}', persistentvolumeclaim=~"pgdata-{{ include "pgsql.fullname" . }}-[0-9]"}) * on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > 85
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          alertLevel: critical
+          product: harmonycloud
+          message: 'The disk usage of PostgreSQL has exceeded 85%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
+
+      - alert: PostgresqlWorkingSetMemoryUsageHigh95
+        annotations:
+          message: 'The memory usage of PostgreSQL has exceeded 95%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+        expr: sum(container_memory_working_set_bytes{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-[0-9]',endpoint!="",container="postgres"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-[0-9]',resource="memory",container="postgres"}) by (pod) > 95
+        for: 5m
+        labels:
+          severity: warning
+
+      - alert: PostgresqlRSSMemoryUsageHigh80
+        annotations:
+          message: 'The rss memory usage of PostgreSQL has exceeded 80%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+        expr: sum(container_memory_rss{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-[0-9]',endpoint!="",container="postgres"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-[0-9]',resource="memory",container="postgres"}) by (pod) > 80
+        for: 5m
+        labels:
+          severity: warning
+
+      - alert: PostgresqlCpuUsageHigh
+        annotations:
+          message: 'The cpu usage of PostgreSQL has exceeded 90%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+        expr: sum(rate (container_cpu_usage_seconds_total{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-[0-9]',endpoint!="",container="postgres"}[5m]) ) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-[0-9]',resource="cpu",container="postgres"}) by (pod)  > 90
+        for: 5m
+        labels:
+          severity: warning
+
+  {{- if and (eq .Values.enableConnectionPooler true) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
+  - name: Pgbouncer
+    rules:
+      - alert: PgbouncerExporterDown
+        annotations:
+          message: "Pgbouncer Exporter is down. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})"
+        expr: up{service='{{ include "pgsql.fullname" . }}-pgbouncer'} == 0
+        for: 5m
+        labels:
+          severity: warning
+
+      - alert: PgbouncerDown
+        expr: pgbouncer_up{service='{{ include "pgsql.fullname" . }}-pgbouncer'} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          message: "Pgbouncer instance is down. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})"
+
+      - alert: PgbouncerWorkingSetMemoryUsageHigh95
+        annotations:
+          message: 'The workingSet memory(include Active Pages in the File System Cache) usage of Pgbouncer has exceeded 95%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+        expr: sum(container_memory_working_set_bytes{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-pgbouncer.*',endpoint!="",container="connection-pooler"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-pgbouncer.*',resource="memory",container="connection-pooler"}) by (pod) > 95
+        for: 5m
+        labels:
+          severity: warning
+
+      - alert: PgbouncerRSSMemoryUsageHigh80
+        annotations:
+          message: 'The rss memory usage of Pgbouncer has exceeded 80%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+        expr: sum(container_memory_rss{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-pgbouncer.*',endpoint!="",container="connection-pooler"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-pgbouncer.*',resource="memory",container="connection-pooler"}) by (pod) > 80
+        for: 5m
+        labels:
+          severity: warning
+
+      - alert: PgbouncerCpuUsageHigh
+        annotations:
+          message: 'The cpu usage of Pgbouncer has exceeded 90%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+        expr: sum(rate (container_cpu_usage_seconds_total{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-pgbouncer.*',endpoint!="",container="connection-pooler"}[5m]) ) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Release.Namespace }}',pod=~'{{ include "pgsql.fullname" . }}-pgbouncer.*',resource="cpu",container="connection-pooler"}) by (pod)  > 90
+        for: 5m
+        labels:
+          severity: warning
+
+      - alert: PgbouncerConnectionsHigh80
+        expr: sum by (service,database,pod) (pgbouncer_databases_current_connections{namespace='{{ .Release.Namespace }}',service='{{ .Release.Name }}-pgbouncer'}) / sum by (service,database,pod) (pgbouncer_databases_pool_size{namespace='{{ .Release.Namespace }}',service='{{ .Release.Name }}-pgbouncer'}) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          message: 'Pgbouncer instance has too many connections, exceeding 80% of the Pool Size. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'
+
+      - alert: PgbouncerConnectionsHigh100
+        expr: sum by (service,database,pod) (pgbouncer_databases_current_connections{namespace='{{ .Release.Namespace }}',service='{{ .Release.Name }}-pgbouncer'}) / sum by (service,database,pod) (pgbouncer_databases_pool_size{namespace='{{ .Release.Namespace }}',service='{{ .Release.Name }}-pgbouncer'}) * 100 > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          message: 'Pgbouncer instance has too many connections (> 100%), exceeding 100% of the Pool Size, and has started using the Reserve Pool. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Release.Namespace }}, ServiceName: {{ .Release.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'
+  {{- end }}
+
+{{- end }}

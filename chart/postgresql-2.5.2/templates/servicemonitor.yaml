@@ -1,0 +1,24 @@
+{{- if and (.Values.monitor.enableExporter) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  generation: 1
+  labels:
+    app: {{ include "pgsql.fullname" . }}-exporter-monitor
+    spilo-role: master
+  name: {{ include "pgsql.fullname" . }}-exporter-monitor
+spec:
+  endpoints:
+    - port: pgsql-exporter
+      interval: 15s
+      scrapeTimeout: 10s
+      relabelings:
+        - replacement: pgsql
+          targetLabel: middleware
+        - sourceLabels: [service]
+          replacement: {{ .Release.Name }}
+          targetLabel: service
+  selector:
+    matchLabels:
+      app: {{ include "pgsql.fullname" . }}-exporter
+{{- end }}

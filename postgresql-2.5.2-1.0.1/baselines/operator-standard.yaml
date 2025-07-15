@@ -1,0 +1,648 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareOperatorBaseline
+metadata:
+  name: postgresql-operator-standard
+  annotations:
+    baselineName: "标准版"
+    description: "标准版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+spec:
+  gvks:
+    - name: v1
+      group: "acid.zalan.do"
+      version: "v1"
+      kind: "postgresql"
+  globe:
+    repository: "10.10.101.172:443"
+    project: "middleware"
+    resource:
+      limits:
+        cpu: "500m"
+        memory: "500Mi"
+      requests:
+        cpu: "100m"
+        memory: "250Mi"
+  preActions:
+    - name: pre-pgsql-operator-affinity
+      parameters:
+        podAntiAffinityTopologKey: "kubernetes.io/hostname"
+        podAntiAffinity: "soft"
+        nodeAffinity: { }
+      exposed: true
+    - name: pre-pgsql-operator-tolerations
+      parameters:
+        tolerations: [ ]
+      exposed: true
+  permissionScope: "Cluster"
+  permissions:
+    - serviceAccountName: "{{ .Globe.Name }}-postgresql-operator"
+      rules:
+        # all verbs allowed for custom operator resources
+        - apiGroups:
+            - acid.zalan.do
+          resources:
+            - postgresqls
+            - postgresqls/status
+            - operatorconfigurations
+          verbs:
+            - create
+            - delete
+            - deletecollection
+            - get
+            - list
+            - patch
+            - update
+            - watch
+        # operator only reads PostgresTeams
+        - apiGroups:
+            - acid.zalan.do
+          resources:
+            - postgresteams
+          verbs:
+            - get
+            - list
+            - watch
+        # to create or get/update CRDs when starting up
+        - apiGroups:
+            - apiextensions.k8s.io
+          resources:
+            - customresourcedefinitions
+          verbs:
+            - create
+            - get
+            - patch
+            - update
+        # to send events to the CRs
+        - apiGroups:
+            - ""
+          resources:
+            - events
+          verbs:
+            - create
+            - get
+            - list
+            - patch
+            - update
+            - watch
+        - apiGroups:
+            - ""
+          resources:
+            - configmaps
+          verbs:
+            - create
+            - delete
+            - deletecollection
+            - get
+            - list
+            - patch
+            - update
+            - watch
+        - apiGroups:
+            - ""
+          resources:
+            - endpoints
+          verbs:
+            - create
+            - delete
+            - deletecollection
+            - get
+            - list
+            - patch
+            - update
+            - watch
+        # to CRUD secrets for database access
+        - apiGroups:
+            - ""
+          resources:
+            - secrets
+          verbs:
+            - create
+            - delete
+            - get
+            - update
+        # to check nodes for node readiness label
+        - apiGroups:
+            - ""
+          resources:
+            - nodes
+          verbs:
+            - get
+            - list
+            - watch
+        # to read or delete existing PVCs. Creation via StatefulSet
+        - apiGroups:
+            - ""
+          resources:
+            - persistentvolumeclaims
+          verbs:
+            - delete
+            - get
+            - list
+            - patch
+            - update
+        # to read existing PVs. Creation should be done via dynamic provisioning
+        - apiGroups:
+            - ""
+          resources:
+            - persistentvolumes
+          verbs:
+            - get
+            - list
+        # to watch Spilo pods and do rolling updates. Creation via StatefulSet
+        - apiGroups:
+            - ""
+          resources:
+            - pods
+          verbs:
+            - delete
+            - get
+            - list
+            - patch
+            - update
+            - watch
+        # to resize the filesystem in Spilo pods when increasing volume size
+        - apiGroups:
+            - ""
+          resources:
+            - pods/exec
+          verbs:
+            - create
+        # to CRUD services to point to Postgres cluster instances
+        - apiGroups:
+            - ""
+          resources:
+            - services
+          verbs:
+            - create
+            - delete
+            - get
+            - patch
+            - update
+        # to CRUD the StatefulSet which controls the Postgres cluster instances
+        - apiGroups:
+            - apps
+          resources:
+            - statefulsets
+            - deployments
+          verbs:
+            - create
+            - delete
+            - get
+            - list
+            - patch
+        # to CRUD cron jobs for logical backups
+        - apiGroups:
+            - batch
+          resources:
+            - cronjobs
+          verbs:
+            - create
+            - delete
+            - get
+            - list
+            - patch
+            - update
+        # to get namespaces operator resources can run in
+        - apiGroups:
+            - ""
+          resources:
+            - namespaces
+          verbs:
+            - get
+        # to define PDBs. Update happens via delete/create
+        - apiGroups:
+            - policy
+          resources:
+            - poddisruptionbudgets
+          verbs:
+            - create
+            - delete
+            - get
+        # to create ServiceAccounts in each namespace the operator watches
+        - apiGroups:
+            - ""
+          resources:
+            - serviceaccounts
+          verbs:
+            - get
+            - create
+        # to create role bindings to the postgres-pod service account
+        - apiGroups:
+            - rbac.authorization.k8s.io
+          resources:
+            - rolebindings
+          verbs:
+            - get
+            - create
+        - apiGroups:
+            - coordination.k8s.io
+          resources:
+            - leases
+          verbs:
+            - create
+            - delete
+            - deletecollection
+            - get
+            - list
+            - patch
+            - update
+            - watch
+  deployment:
+    spec:
+      replicas: 1
+      selector:
+        matchLabels:
+          app.kubernetes.io/name: postgresql-operator
+          app.kubernetes.io/instance: "{{ .Globe.Name }}"
+      template:
+        metadata:
+          annotations:
+            checksum/config: f76a57ae0f5a93caf9e099340f4fbdc234d8b6ee81765814bb497c341cbfb68b
+          labels:
+            app.kubernetes.io/name: postgresql-operator
+            app.kubernetes.io/instance: "{{ .Globe.Name }}"
+        spec:
+          serviceAccountName: "{{ .Globe.Name }}-postgresql-operator"
+          containers:
+            - args:
+                - --lease-lock-name={{ .Globe.Name }}-postgresql-operator
+                - --lease-lock-namespace={{ .Globe.Namespace }}
+              name: postgresql-operator
+              image: "{{ .Globe.repository }}/{{ .Globe.project }}/postgres-operator:v1.7.1-2.5.1"
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: POSTGRES_OPERATOR_CONFIGURATION_OBJECT
+                  value: "{{ .Globe.Name }}-postgresql-operator"
+                - name: aliyun_logs_middlewarestdout
+                  value: stdout
+                - name: aliyun_logs_middlewarestdout_tags
+                  value: middleware_name={{ .Globe.Name }}-postgresql-operator
+              resources:
+                limits:
+                  cpu: '"{{ .Globe.resource.limits.cpu }}"'
+                  memory: '"{{ .Globe.resource.limits.memory }}"'
+                requests:
+                  cpu: '"{{ .Globe.resource.requests.cpu }}"'
+                  memory: '"{{ .Globe.resource.requests.memory }}"'
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 1000
+          nodeSelector: { }
+  configurations:
+    - name: "crd-postgresqls"
+    - name: "crd-postgresteams"
+    - name: "crd-operatorconfigurations"
+    - name: "operator-alertrule"
+    - name: "service"
+    - name: "clusterrole-postgres-pod"
+      values:
+        rbac:
+          create: true
+        configKubernetes:
+          spilo_privileged: false
+    - name: "dashboard-configmap"
+      values: { }
+    - name: "operatorconfiguration"
+      values:
+        configTarget: "OperatorConfigurationCRD"
+        configGeneral:
+          # choose if deployment creates/updates CRDs with OpenAPIV3Validation
+          enable_crd_validation: false
+          # update only the statefulsets without immediately doing the rolling update
+          enable_lazy_spilo_upgrade: false
+          # set the PGVERSION env var instead of providing the version via postgresql.bin_dir in SPILO_CONFIGURATION
+          enable_pgversion_env_var: true
+          # start any new database pod without limitations on shm memory
+          enable_shm_volume: true
+          # enables backwards compatible path between Spilo 12 and Spilo 13+ images
+          enable_spilo_wal_path_compat: false
+          # etcd connection string for Patroni. Empty uses K8s-native DCS.
+          etcd_host: ""
+          # Select if setup uses endpoints (default), or configmaps to manage leader (`DCS=k8s`)
+          kubernetes_use_configmaps: true
+          # Spilo docker image
+          #docker_image: 10.10.101.172:443/middleware/spilo-14:2.1-p4
+          # min number of instances in Postgres cluster. -1 = no limit
+          min_instances: -1
+          # max number of instances in Postgres cluster. -1 = no limit
+          max_instances: -1
+          # period between consecutive repair requests
+          repair_period: 1m
+          # period between consecutive sync requests
+          resync_period: 1m
+          # period between consecutive sync status requests
+          resync_status_period: 5s
+          # can prevent certain cases of memory overcommitment
+          # set_memory_request_to_limit: false
+
+          # map of sidecar names to docker images
+          # sidecar_docker_images:
+          #  example: "exampleimage:exampletag"
+
+          # number of routines the operator spawns to process requests concurrently
+          workers: 8
+        image:
+          repository: "{{ .Globe.repository }}/{{ .Globe.project }}"
+        spilo:
+          name: spilo-14
+          version: 2.1-p4
+        configUsers:
+          # postgres username used for replication between instances
+          replication_username: standby
+          # postgres superuser name to be created by initdb
+          super_username: postgres
+        configMajorVersionUpgrade:
+          # "off": no upgrade, "manual": manifest triggers action, "full": minimal version violation triggers too
+          major_version_upgrade_mode: "manual"
+          # minimal Postgres major version that will not automatically be upgraded
+          minimal_major_version: "9.6"
+          # target Postgres major version when upgrading clusters automatically
+          target_major_version: "14"
+        podPriorityClassName: ""
+        configKubernetes:
+          # list of additional capabilities for postgres container
+          # additional_pod_capabilities:
+          # - "SYS_NICE"
+
+          # default DNS domain of K8s cluster where operator is running
+          cluster_domain: cluster.local
+          # additional labels assigned to the cluster objects
+          cluster_labels:
+            application: spilo
+          # label assigned to Kubernetes objects created by the operator
+          cluster_name_label: cluster-name
+          # additional annotations to add to every database pod
+          # custom_pod_annotations:
+          #   keya: valuea
+          #   keyb: valueb
+
+          # key name for annotation that compares manifest value with current date
+          # delete_annotation_date_key: "delete-date"
+
+          # key name for annotation that compares manifest value with cluster name
+          # delete_annotation_name_key: "delete-clustername"
+
+          # list of annotations propagated from cluster manifest to statefulset and deployment
+          # downscaler_annotations:
+          # - deployment-time
+          # - downscaler/*
+
+          # allow user secrets in other namespaces than the Postgres cluster
+          enable_cross_namespace_secret: false
+          # enables initContainers to run actions before Spilo is started
+          enable_init_containers: true
+          # toggles pod anti affinity on the Postgres pods, used in instance!
+          #  enable_pod_antiaffinity: false
+          # toggles PDB to set to MinAvailabe 0 or 1
+          # not supported
+          # enable_pod_disruption_budget: true
+          # enables sidecar containers to run alongside Spilo in the same pod
+          enable_sidecars: true
+          # namespaced name of the secret containing infrastructure roles names and passwords
+          # infrastructure_roles_secret_name: postgresql-infrastructure-roles
+
+          # list of annotation keys that can be inherited from the cluster manifest
+          # inherited_annotations:
+          # - owned-by
+
+          # list of label keys that can be inherited from the cluster manifest
+          # inherited_labels:
+          # - application
+          # - environment
+
+          # timeout for successful migration of master pods from unschedulable node
+          # master_pod_move_timeout: 20m
+
+          # set of labels that a running and active node should possess to be considered ready
+          # node_readiness_label:
+          #   status: ready
+
+          # namespaced name of the secret containing the OAuth2 token to pass to the teams API
+          # oauth_token_secret_name: postgresql-operator
+
+          # defines the template for PDB (Pod Disruption Budget) names
+          pdb_name_format: "postgres-{cluster}-pdb"
+          # override topology key for pod anti affinity, used in instance!
+          #  pod_antiaffinity_topology_key: "kubernetes.io/hostname"
+          # namespaced name of the ConfigMap with environment variables to populate on every pod
+          #  pod_environment_configmap: "postgres-pod-config"
+          # name of the Secret (in cluster namespace) with environment variables to populate on every pod
+          # pod_environment_secret: "my-custom-secret"
+
+          # specify the pod management policy of stateful sets of Postgres clusters
+          pod_management_policy: "ordered_ready"
+          # label assigned to the Postgres pods (and services/endpoints)
+          pod_role_label: spilo-role
+          # service account definition as JSON/YAML string to be used by postgres cluster pods
+          # pod_service_account_definition: ""
+
+          # role binding definition as JSON/YAML string to be used by pod service account
+          # pod_service_account_role_binding_definition: ""
+
+          # Postgres pods are terminated forcefully after this timeout
+          pod_terminate_grace_period: 5m
+          # template for database user secrets generated by the operator,
+          # here username contains the namespace in the format namespace.username
+          # if the user is in different namespace than cluster and cross namespace secrets
+          # are enabled via `enable_cross_namespace_secret` flag in the configuration.
+          secret_name_template: "{username}.{cluster}.credentials.{tprkind}.{tprgroup}"
+          # set user and group for the spilo container (required to run Spilo as non-root process)
+          # spilo_runasuser: 101
+          # spilo_runasgroup: 103
+          # group ID with write-access to volumes (required to run Spilo as non-root process)
+          # spilo_fsgroup: 103
+
+          # whether the Spilo container should run in privileged mode
+          spilo_privileged: false
+          # whether the Spilo container should run with additional permissions other than parent.
+          # required by cron which needs setuid
+          spilo_allow_privilege_escalation: true
+          # storage resize strategy, available options are: ebs, pvc, off
+          storage_resize_mode: pvc
+          # pod toleration assigned to instances of every Postgres cluster
+          # toleration:
+          #   key: db-only
+          #   operator: Exists
+          #   effect: NoSchedule
+
+          # operator watches for postgres objects in the given namespace
+          watched_namespace: "*"  # listen to all namespaces
+        configPostgresPodResources:
+          # CPU limits for the postgres containers
+          default_cpu_limit: "1"
+          # CPU request value for the postgres containers
+          default_cpu_request: 100m
+          # memory limits for the postgres containers
+          default_memory_limit: 500Mi
+          # memory request value for the postgres containers
+          default_memory_request: 100Mi
+          # hard CPU minimum required to properly run a Postgres cluster
+          min_cpu_limit: 250m
+          # hard memory minimum required to properly run a Postgres cluster
+          min_memory_limit: 250Mi
+        configTimeouts:
+          # timeout when waiting for the Postgres pods to be deleted
+          pod_deletion_wait_timeout: 5m
+          # timeout when waiting for pod role and cluster labels
+          pod_label_wait_timeout: 5m
+          # interval between consecutive attempts waiting for postgresql CRD to be created
+          ready_wait_interval: 3s
+          # timeout for the complete postgres CRD creation
+          ready_wait_timeout: 30s
+          # interval to wait between consecutive attempts to check for some K8s resources
+          resource_check_interval: 3s
+          # timeout when waiting for the presence of a certain K8s resource (e.g. Sts, PDB)
+          resource_check_timeout: 5m
+        configLoadBalancer:
+          # DNS zone for cluster DNS name when load balancer is configured for cluster
+          db_hosted_zone: db.example.com
+          # annotations to apply to service when load balancing is enabled
+          # custom_service_annotations:
+          #   keyx: valuez
+          #   keya: valuea
+
+          # toggles service type load balancer pointing to the master pod of the cluster
+          enable_master_load_balancer: false
+          # toggles service type load balancer pointing to the replica pod of the cluster
+          enable_replica_load_balancer: false
+          # define external traffic policy for the load balancer
+          external_traffic_policy: "Cluster"
+          # defines the DNS name string template for the master load balancer cluster
+          master_dns_name_format: "{cluster}.{team}.{hostedzone}"
+          # defines the DNS name string template for the replica load balancer cluster
+          replica_dns_name_format: "{cluster}-repl.{team}.{hostedzone}"
+        configAwsOrGcp:
+          # Additional Secret (aws or gcp credentials) to mount in the pod
+          # additional_secret_mount: "some-secret-name"
+
+          # Path to mount the above Secret in the filesystem of the container(s)
+          # additional_secret_mount_path: "/some/dir"
+
+          # AWS region used to store ESB volumes
+          #  aws_region: eu-central-1
+
+          # enable automatic migration on AWS from gp2 to gp3 volumes
+          enable_ebs_gp3_migration: false
+          # defines maximum volume size in GB until which auto migration happens
+          # enable_ebs_gp3_migration_max_size: 1000
+
+          # GCP credentials that will be used by the operator / pods
+          # gcp_credentials: ""
+
+          # AWS IAM role to supply in the iam.amazonaws.com/role annotation of Postgres pods
+          # kube_iam_role: ""
+
+          # S3 bucket to use for shipping postgres daily logs
+          # log_s3_bucket: ""
+
+          # S3 bucket to use for shipping WAL segments with WAL-E
+          # wal_s3_bucket: ""
+
+          # GCS bucket to use for shipping WAL segments with WAL-E
+          # wal_gs_bucket: ""
+
+          # Azure Storage Account to use for shipping WAL segments with WAL-G
+          # wal_az_storage_account: ""
+        configLogicalBackup:
+          # image for pods of the logical backup job (example runs pg_dumpall)
+          #logical_backup_docker_image: "10.10.101.172:443/middleware/logical-backup:v1.7.1"
+          # path of google cloud service account json file
+          # logical_backup_google_application_credentials: ""
+
+          # prefix for the backup job name
+          logical_backup_job_prefix: "logical-backup-"
+          # storage provider - either "s3" or "gcs"
+          logical_backup_provider: "s3"
+          # S3 Access Key ID
+          logical_backup_s3_access_key_id: "minio"
+          # S3 bucket to store backup results
+          logical_backup_s3_bucket: "pgsql"
+          # S3 region of bucket
+          logical_backup_s3_region: ""
+          # S3 endpoint url when not using AWS
+          logical_backup_s3_endpoint: "http://minio-svc.minio.svc.cluster.local:9000"
+          # S3 Secret Access Key
+          logical_backup_s3_secret_access_key: "Hc@Cloud01"
+          # S3 server side encryption
+          #  logical_backup_s3_sse: "AES256"
+          # backup schedule in the cron format
+          logical_backup_schedule: "*/30 * * * *"
+        logical_backup:
+          name: logical-backup
+          version: v1.7.1
+        configDebug:
+          # toggles verbose debug logs from the operator
+          debug_logging: true
+          # toggles operator functionality that require access to the postgres database
+          enable_database_access: true
+        configTeamsApi:
+          # team_admin_role will have the rights to grant roles coming from PG manifests
+          enable_admin_role_for_users: true
+          # operator watches for PostgresTeam CRs to assign additional teams and members to clusters
+          enable_postgres_team_crd: false
+          # toogle to create additional superuser teams from PostgresTeam CRs
+          enable_postgres_team_crd_superusers: false
+          # toggle to automatically rename roles of former team members and deny LOGIN
+          enable_team_member_deprecation: false
+          # toggle to grant superuser to team members created from the Teams API
+          enable_team_superuser: false
+          # toggles usage of the Teams API by the operator
+          enable_teams_api: false
+          # should contain a URL to use for authentication (username and token)
+          # pam_configuration: https://info.example.com/oauth2/tokeninfo?access_token= uid realm=/employees
+
+          # operator will add all team member roles to this group and add a pg_hba line
+          pam_role_name: harmonyclouds
+          # List of teams which members need the superuser role in each Postgres cluster
+          postgres_superuser_teams:
+            - postgres_superusers
+          # List of roles that cannot be overwritten by an application, team or infrastructure role
+          protected_role_names:
+            - admin
+          # Suffix to add if members are removed from TeamsAPI or PostgresTeam CRD
+          role_deletion_suffix: "_deleted"
+          # role name to grant to team members created from the Teams API
+          team_admin_role: admin
+          # postgres config parameters to apply to each team member role
+          team_api_role_configuration:
+            log_statement: all
+          # URL of the Teams API service
+          # teams_api_url: http://fake-teams-api.default.svc.cluster.local
+        configLoggingRestApi:
+          # REST API listener listens to this port
+          api_port: 8080
+          # number of entries in the cluster history ring buffer
+          cluster_history_entries: 1000
+          # number of lines in the ring buffer used to store cluster logs
+          ring_log_lines: 100
+        configConnectionPooler:
+          # db schema to install lookup function into
+          connection_pooler_schema: "pooler"
+          # db user for pooler to use
+          connection_pooler_user: "pooler"
+          # docker image
+          #connection_pooler_image: "10.10.101.172:443/middleware/pgbouncer:master-19"
+          # max db connections the pooler should hold
+          connection_pooler_max_db_connections: 60
+          # default pooling mode
+          connection_pooler_mode: "transaction"
+          # number of pooler instances
+          connection_pooler_number_of_instances: 2
+          # default resources
+          connection_pooler_default_cpu_request: 500m
+          connection_pooler_default_memory_request: 100Mi
+          connection_pooler_default_cpu_limit: "1"
+          connection_pooler_default_memory_limit: 100Mi
+        pgbouncer:
+          name: pgbouncer
+          version: master-19
+        configExporter:
+          # default resources
+          exporter_default_cpu_request: 100m
+          exporter_default_memory_request: 128Mi
+          exporter_default_cpu_limit: 100m
+          exporter_default_memory_limit: 128Mi
+        exporter:
+          name: postgres-exporter
+          version: v0.10.1

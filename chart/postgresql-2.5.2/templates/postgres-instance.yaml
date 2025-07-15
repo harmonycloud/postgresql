@@ -1,0 +1,136 @@
+apiVersion: "acid.zalan.do/v1"
+kind: postgresql
+metadata:
+  name: {{ include "pgsql.fullname" . }}
+spec:
+  archiveCommandMsg: {{ include "pgsql.archiveCommandMsg" . }}
+  {{- if .Values.serviceAccount }}
+  serviceAccount: {{ .Values.serviceAccount }}
+  {{- end }}
+  {{- if .Values.securityContext }}
+  spiloRunAsUser: {{ .Values.securityContext.runAsUser }}
+  spiloRunAsGroup: {{ .Values.securityContext.runAsGroup }}
+  {{- if eq (.Values.securityContext.runAsUser | int) 0 }}
+  spiloFSGroup: 103
+  {{- else }}
+  spiloFSGroup: 0
+  {{- end }}
+  {{- if semverCompare ">=1.20-0" $.Capabilities.KubeVersion.GitVersion }}
+  {{- if .Values.securityContext.fsGroupChangePolicy }}
+  spiloFSGroupChangePolicy: {{ .Values.securityContext.fsGroupChangePolicy }}
+  {{- else }}
+  spiloFSGroupChangePolicy: "OnRootMismatch"
+  {{- end }}
+  {{- end }}
+  {{- end }}
+  {{- if .Values.statefulSetConfiguration.schedulerName }}
+  schedulerName: {{ .Values.statefulSetConfiguration.schedulerName }}
+  {{- end }}
+  {{- if .Values.image }}
+  dockerImage: {{ .Values.image.repository }}/spilo:{{ .Values.image.middlewareImageTag}}
+  exporterImage: {{ .Values.image.repository }}/postgres-exporter:{{ .Values.image.exporterImageTag }}
+  imagePullPolicy: {{ .Values.image.pullPolicy }}
+  {{- end }}
+  teamId: {{ .Values.teamId }}
+  {{- if .Values.annotations }}
+  podAnnotations:
+    {{- toYaml .Values.annotations | nindent 4 }}
+  {{- end }}
+  enableHostNetwork: {{ .Values.hostNetwork }}
+  volume:
+    size: {{ .Values.storageSize }}
+    {{- if .Values.storageClassName }}
+    storageClass: {{ .Values.storageClassName }}
+    {{- end }}
+  numberOfInstances: {{ .Values.instances }}
+  {{- if .Values.clone }}
+  clone:
+    {{- toYaml .Values.clone | nindent 6 }}
+  {{- end }}
+  {{- if .Values.standby }}
+  standby:
+    {{- toYaml .Values.standby | nindent 6 }}
+  {{- end }}
+  {{- if .Values.users }}
+  users:
+    {{- toYaml .Values.users | nindent 6 }}
+  {{- end }}
+  {{- include "pgsql.userPasswords" . | nindent 2 }}
+  {{- if .Values.databases }}
+  databases:
+    {{- toYaml .Values.databases | nindent 6 }}
+  {{- end }}
+  {{- if .Values.preparedDatabases }}
+  preparedDatabases:
+    {{- toYaml .Values.preparedDatabases | nindent 6 }}
+  {{- end }}
+  postgresql:
+    version: {{ include "pgsql.version" . }}
+    {{- include "pgsql.parameters" . | nindent 4 }}
+  enableLogicalBackup: {{ .Values.enableLogicalBackup }}
+  logicalBackupSchedule: {{ .Values.logicalBackupSchedule | quote }}
+  enableConnectionPooler: {{ .Values.enableConnectionPooler }}
+  enableReplicaConnectionPooler: {{ .Values.enableReplicaConnectionPooler }}
+  {{- if or .Values.enableReplicaConnectionPooler .Values.enableConnectionPooler }}
+  pgbouncerExporterImage: {{ .Values.image.repository }}/pgbouncer-exporter:{{ .Values.image.pgbouncerExporterImageTag }}
+    {{- include "pgsql.connectionPooler" . | nindent 2 }}
+    {{- include "pgsql.connectionPoolerParameters" . | nindent 4 }}
+    {{- include "connectionPooler.topologyDistribution" . | indent 4 }}
+  {{- end }}
+  {{- if .Values.monitor }}
+  monitor:
+    {{- toYaml .Values.monitor | nindent 6 }}
+  {{- end }}
+  {{- if .Values.initContainers }}
+  initContainers:
+    {{- toYaml .Values.initContainers | nindent 6 }}
+  {{- end }}
+  {{- if .Values.sidecars }}
+  sidecars:
+    {{- toYaml .Values.sidecars | nindent 6 }}
+  {{- end }}
+  {{- if .Values.customVolumes }}
+  customVolumes:
+    {{- toYaml .Values.customVolumes | nindent 6 }}
+  {{- end }}
+#  {{- if .Values.parameterNotRestart }}
+#  parameterNotRestart:
+#    {{- toYaml .Values.parameterNotRestart | nindent 6 }}
+#  {{- end }}
+  {{- if .Values.additionalVolumes }}
+  additionalVolumes:
+    {{- toYaml .Values.additionalVolumes | nindent 6 }}
+  {{- end }}
+  {{- include "middlware.topologyDistribution" . | indent 2 -}}
+  {{- if .Values.resources }}
+  {{- include "pgsql.resources" . | nindent 2 }}
+  {{- end }}
+  patroni:
+    ttl: {{ .Values.patroni.ttl }}
+    loop_wait: {{ .Values.patroni.loop_wait }}
+    retry_timeout: {{ .Values.patroni.retry_timeout }}
+    {{- if gt (.Values.instances | int) 2 }}
+    synchronous_mode: true
+    synchronous_mode_strict: true
+    {{- else }}
+    synchronous_mode: true
+    synchronous_mode_strict: false
+    {{- end }}
+    {{- if .Values.patroni.synchronous_node_count }}
+    synchronous_node_count: {{ .Values.patroni.synchronous_node_count }}
+    {{- else }}
+    {{- if eq (.Values.instances | int) 4 }}
+    synchronous_node_count: 2
+    {{- end }}
+    {{- end }}
+    maximum_lag_on_failover: {{ .Values.patroni.maximum_lag_on_failover }}
+    {{- if .Values.patroni.pg_hba }}
+    pg_hba:
+      {{- toYaml .Values.patroni.pg_hba | nindent 6 }}
+    {{- end }}
+    {{- if .Values.patroni.slots }}
+    slots: {{- toYaml .Values.patroni.slots }}
+    {{- end }}
+    {{- include "pgsql.initdb" . | nindent 4 }}
+  {{- include "pgsql.customEnvs" . | nindent 2 }}
+

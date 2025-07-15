@@ -1,0 +1,982 @@
+parameters:
+  - listen_addresses:
+      - name: default
+        value: "*"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0.0.0.0|*]
+      - name: describe
+        value: Sets the host name or IP address(es) to listen to.
+  - max_connections:
+      - name: default
+        value: LEAST(GREATEST((DBInstanceMemory-shared_buffers)/work_mem/2, 170), 6500)
+      - name: isReboot
+        value: y
+      - name: range
+        value: [25-6500]
+      - name: describe
+        value: The max connections.
+  - tcp_keepalives_idle:
+      - name: default
+        value: 900
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-2147483647]
+      - name: describe
+        value: The tcp keepalives idle.
+  - tcp_keepalives_interval:
+      - name: default
+        value: 100
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-2147483647]
+      - name: describe
+        value: The tcp keepalives interval.
+  - tcp_keepalives_count:
+      - name: default
+        value: 0
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-2147483647]
+      - name: describe
+        value: The tcp keepalives count.
+  - shared_buffers:
+      - name: default
+        value: DBInstanceMemory/4
+      - name: isReboot
+        value: y
+      - name: range
+        value: [128kB-8589934584kB]
+      - name: describe
+        value: The shared buffers, a multiple of 8 KB.
+  - huge_pages:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [off|on|try]
+      - name: describe
+        value: The huge pages.
+  - temp_buffers:
+      - name: default
+        value: 8MB
+      - name: isReboot
+        value: n
+      - name: range
+        value: [800kB-8589934584kB]
+      - name: describe
+        value: The temp buffers, a multiple of 8 KB.
+  - work_mem:
+      - name: default
+        value: 4MB
+      - name: isReboot
+        value: n
+      - name: range
+        value: [64kB-2147483647kB]
+      - name: describe
+        value: The work mem.
+  - maintenance_work_mem:
+      - name: default
+        value: LEAST(DBInstanceMemory/16384, 4194304)
+      - name: isReboot
+        value: n
+      - name: range
+        value: [1024-2147483647]
+      - name: describe
+        value: The maintenance work mem.
+  - dynamic_shared_memory_type:
+      - name: default
+        value: posix
+      - name: isReboot
+        value: y
+      - name: range
+        value: [posix|sysv|mmap]
+      - name: describe
+        value: The dynamic shared memory type.
+  - log_statement:
+      - name: default
+        value: none
+      - name: isReboot
+        value: n
+      - name: range
+        value: [none|ddl|mod|all]
+      - name: describe
+        value: Sets the type of statements logged.
+  - vacuum_cost_delay:
+      - name: default
+        value: 0ms
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0ms-100ms]
+      - name: describe
+        value: The vacuum cost delay.
+  - vacuum_cost_limit:
+      - name: default
+        value: 200
+      - name: isReboot
+        value: n
+      - name: range
+        value: [1-10000]
+      - name: describe
+        value: The unit of parameter vacuum_cost_limit is millisecond.
+  - bgwriter_delay:
+      - name: default
+        value: 200ms
+      - name: isReboot
+        value: n
+      - name: range
+        value: [10ms-10s]
+      - name: describe
+        value: The bgwriter delay.
+  - bgwriter_lru_maxpages:
+      - name: default
+        value: 100
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-1073741823]
+      - name: describe
+        value: The bgwriter lru maxpages.
+  - bgwriter_lru_multiplier:
+      - name: default
+        value: 2
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-10]
+      - name: describe
+        value: The bgwriter lru multiplier.
+  - bgwriter_flush_after:
+      - name: default
+        value: 256
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-256]
+      - name: describe
+        value: The bgwriter flush after, a multiple of 8 KB(*8kB).
+  - max_worker_processes:
+      - name: default
+        value: 8
+      - name: isReboot
+        value: y
+      - name: range
+        value: [2-262143]
+      - name: describe
+        value: The max worker processes.
+  - max_parallel_workers_per_gather:
+      - name: default
+        value: GREATEST(DBInstanceCPU/2, 2)
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-1024]
+      - name: describe
+        value: The max parallel workers per gather.
+  - max_parallel_workers:
+      - name: default
+        value: GREATEST(DBInstanceCPU*3/4, 8)
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-1024]
+      - name: describe
+        value: The max parallel workers.
+  - old_snapshot_threshold:
+      - name: default
+        value: -1
+      - name: isReboot
+        value: y
+      - name: range
+        value: [-1-60d]
+      - name: describe
+        value: The old snapshot threshold, the unit is min.
+  - backend_flush_after:
+      - name: default
+        value: 0
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-256]
+      - name: describe
+        value: The backend flush after, a multiple of 8 KB(*8kB).
+  - wal_level:
+      - name: default
+        value: replica
+      - name: isReboot
+        value: y
+      - name: range
+        value: [replica|logical]
+      - name: describe
+        value: The wal level.
+  - fsync:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The fsync.
+  - synchronous_commit:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [local|remote_write|remote_apply|on|off]
+      - name: describe
+        value: The synchronous commit.
+  - full_page_writes:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The full page writes.
+  - wal_log_hints:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Writes full pages to WAL when first modified after a checkpoint, even for a non-critical modification.
+  - wal_compression:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Compresses full-page writes written in WAL file.
+  - wal_writer_delay:
+      - name: default
+        value: 200ms
+      - name: isReboot
+        value: n
+      - name: range
+        value: [1ms-10s]
+      - name: describe
+        value: The wal writer delay.
+  - wal_writer_flush_after:
+      - name: default
+        value: 1MB
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-17179869176kB]
+      - name: describe
+        value: The wal writer flush after, a multiple of 8 KB(*8kB).
+  - commit_delay:
+      - name: default
+        value: 0
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-100000]
+      - name: describe
+        value: The commit delay.
+  - wal_buffers:
+      - name: default
+        value: LEAST(GREATEST(DBInstanceMemory/2097152, 2048), 16384)
+      - name: isReboot
+        value: y
+      - name: range
+        value: [-1-2097144kB]
+      - name: describe
+        value: The wal buffers, a multiple of 8 KB(*8kB).
+  - checkpoint_timeout:
+      - name: default
+        value: 5min
+      - name: isReboot
+        value: n
+      - name: range
+        value: [30s-1d]
+      - name: describe
+        value: The checkpoint timeout.
+  - max_wal_size:
+      - name: default
+        value: LEAST(GREATEST(DBInstanceMemory/2097152, 2048), 16384)
+      - name: isReboot
+        value: n
+      - name: range
+        value: [2MB-2147483647MB]
+      - name: describe
+        value: The max_wal_size is at least twice the size of wal_segment_size. The default value of wal_segment_size is 16MB.
+  - min_wal_size:
+      - name: default
+        value: '80MB'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [2MB-2147483647MB]
+      - name: describe
+        value: Sets the minimum size to shrink the WAL to.
+  - max_parallel_maintenance_workers:
+      - name: default
+        value: GREATEST(DBInstanceCPU/2, 2)
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-1024]
+      - name: describe
+        value: The max parallel maintenance workers.
+  - checkpoint_completion_target:
+      - name: default
+        value: 0.9
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-1]
+      - name: describe
+        value: The checkpoint completion target.
+  - checkpoint_flush_after:
+      - name: default
+        value: 256kB
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0kB-2MB]
+      - name: describe
+        value: The checkpoint flush after,a multiple of 8 KB, version >= 9.6.
+#  - archive_mode:
+#      - name: default
+#        value: 'on'
+#      - name: isReboot
+#        value: y
+#      - name: range
+#        value: [always|on|off]
+#      - name: describe
+#        value: The archive mode.
+#  - archive_command:
+#      - name: default
+#        value: "/bin/true"
+#      - name: isReboot
+#        value: y
+#      - name: range
+#        value: [/bin/true]
+#      - name: describe
+#        value: The archive command.
+  - harmonycloud_archive_retention_time:
+      - name: default
+        value: "7d"
+      - name: isReboot
+        value: n
+      - name: range
+        value: [1h-30d]
+      - name: describe
+        value: The harmonycloud archive retention time.This parameter takes effect after incremental backup is enabled.
+#  - harmonycloud_archive_max_size:
+#      - name: default
+#        value: ""
+#      - name: isReboot
+#        value: n
+#      - name: range
+#        value: [16M-10G]
+#      - name: describe
+#        value: The harmonycloud archive max size.
+  - max_wal_senders:
+      - name: default
+        value: 10
+      - name: isReboot
+        value: y
+      - name: range
+        value: [3-262143]
+      - name: describe
+        value: The max wal senders.
+#  - wal_keep_segments:
+#      - name: default
+#        value: 128
+#      - name: isReboot
+#        value: n
+#      - name: range
+#        value: [0-2147483647]
+#      - name: describe
+#        value: The wal keep segments, version < 12.
+  - wal_sender_timeout:
+      - name: default
+        value: 1min
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0ms-2147483647ms]
+      - name: describe
+        value: The wal sender timeout.
+  - max_replication_slots:
+      - name: default
+        value: 10
+      - name: isReboot
+        value: y
+      - name: range
+        value: [4-262143]
+      - name: describe
+        value: The max replication slots.
+#  - hot_standby:
+#      - name: default
+#        value: 'on'
+#      - name: isReboot
+#        value: y
+#      - name: range
+#        value: [on|off]
+#      - name: describe
+#        value: The hot standby.
+  - max_standby_archive_delay:
+      - name: default
+        value: 30s
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-2147483647ms]
+      - name: describe
+        value: The max standby archive delay.
+  - max_standby_streaming_delay:
+      - name: default
+        value: 30s
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-2147483647ms]
+      - name: describe
+        value: The max standby streaming delay.
+  - wal_receiver_status_interval:
+      - name: default
+        value: 10s
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-2147483s]
+      - name: describe
+        value: The wal receiver status interval.
+  - hot_standby_feedback:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The hot standby feedback.
+  - random_page_cost:
+      - name: default
+        value: 4
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-1.79769e+308]
+      - name: describe
+        value: The random page cost.
+  - effective_cache_size:
+      - name: default
+        value: DBInstanceMemory/16384
+      - name: isReboot
+        value: n
+      - name: range
+        value: [8kB-17179869176kB]
+      - name: describe
+        value: The effective cache size, a multiple of 8 KB.
+  - constraint_exclusion:
+      - name: default
+        value: partition
+      - name: isReboot
+        value: n
+      - name: range
+        value: [partition|on|off]
+      - name: describe
+        value: The constraint exclusion.
+  - log_destination:
+      - name: default
+        value: csvlog
+      - name: isReboot
+        value: y
+      - name: range
+        value: [stderr|csvlog|syslog]
+      - name: describe
+        value: The log destination.
+  - logging_collector:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The logging collector.
+  - log_filename:
+      - name: default
+        value: postgresql-%u.log
+      - name: isReboot
+        value: y
+      - name: range
+        value: [postgresql-%u.log]
+      - name: describe
+        value: The log filename.
+  - log_file_mode:
+      - name: default
+        value: 420
+      - name: isReboot
+        value: y
+      - name: range
+        value: [384-511]
+      - name: describe
+        value: The value is in hexadecimal. The default value is 0644(420). The value ranges from 0600(384) to 0777(511).
+  - log_rotation_age:
+      - name: default
+        value: 1d
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0min-35791394min]
+      - name: describe
+        value: The log rotation age.
+  - log_rotation_size:
+      - name: default
+        value: '0'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0kB-2097151kB]
+      - name: describe
+        value: Automatic log file rotation will occur after N kilobytes.
+  - log_truncate_on_rotation:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The log truncate on rotation.
+  - log_checkpoints:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The log checkpoints.
+  - log_connections:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The log connections.
+  - log_disconnections:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The log disconnections.
+  - log_min_duration_statement:
+      - name: default
+        value: 500
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-2147483647ms]
+      - name: describe
+        value: The log min duration statement.
+  - log_lock_waits:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The log lock waits.
+  - log_error_verbosity:
+      - name: default
+        value: default
+      - name: isReboot
+        value: n
+      - name: range
+        value: [terse｜default｜verbose]
+      - name: describe
+        value: The log error verbosity.
+  - log_timezone:
+      - name: default
+        value: Asia/Shanghai
+      - name: isReboot
+        value: n
+      - name: range
+        value: [Etc/UTC|Asia/Shanghai]
+      - name: describe
+        value: The log timezone.
+  - log_line_prefix:
+      - name: default
+        value: '%t [%p]: [%l-1] %c %x %d %u %a %h'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [the log line prefix]
+      - name: describe
+        value: The log line prefix.
+  - autovacuum:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The autovacuum.
+  - log_autovacuum_min_duration:
+      - name: default
+        value: 0
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-2147483647ms]
+      - name: describe
+        value: The log autovacuum min duration.
+  - autovacuum_work_mem:
+      - name: default
+        value: GREATEST(DBInstanceMemory/65536, 131072)
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-2147483647kB]
+      - name: describe
+        value: The autovacuum work memery.
+  - autovacuum_max_workers:
+      - name: default
+        value: LEAST(GREATEST(DBInstanceMemory/17179869184, 3), 10)
+      - name: isReboot
+        value: y
+      - name: range
+        value: [1-262143]
+      - name: describe
+        value: The autovacuum max workers.
+  - autovacuum_naptime:
+      - name: default
+        value: 5min
+      - name: isReboot
+        value: n
+      - name: range
+        value: [1s-2147483s]
+      - name: describe
+        value: The autovacuum napftime.
+  - autovacuum_vacuum_cost_delay:
+      - name: default
+        value: 2ms
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-100ms]
+      - name: describe
+        value: The autovacuum vacuum cost delay.
+  - autovacuum_vacuum_cost_limit:
+      - name: default
+        value: -1
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-10000]
+      - name: describe
+        value: The autovacuum vacuum cost limit.
+  - idle_in_transaction_session_timeout:
+      - name: default
+        value: 600000
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-2147483647ms]
+      - name: describe
+        value: The idle in transaction session timeout, version >= 9.6.
+  - datestyle:
+      - name: default
+        value: iso, mdy
+      - name: isReboot
+        value: n
+      - name: range
+        value: '[iso, mdy|iso, dmy|iso, ymd|postgres, mdy|postgres, dmy|postgres, ymd|sql, mdy|sql, dmy|sql, ymd]'
+      - name: describe
+        value: The datestyle.
+  - timezone:
+      - name: default
+        value: Asia/Shanghai
+      - name: isReboot
+        value: n
+      - name: range
+        value: [Etc/UTC|GMT|Asia/Shanghai]
+      - name: describe
+        value: The timezone.
+  - lc_messages:
+      - name: default
+        value: en_US.UTF-8
+      - name: isReboot
+        value: n
+      - name: range
+        value: [en_US.UTF-8|zh_CN.UTF-8]
+      - name: describe
+        value: The lc messages.
+  - lc_monetary:
+      - name: default
+        value: en_US.UTF-8
+      - name: isReboot
+        value: n
+      - name: range
+        value: [en_US.UTF-8|zh_CN.UTF-8]
+      - name: describe
+        value: The lc monetary.
+  - lc_numeric:
+      - name: default
+        value: en_US.UTF-8
+      - name: isReboot
+        value: n
+      - name: range
+        value: [en_US.UTF-8|zh_CN.UTF-8]
+      - name: describe
+        value: The lc numeric.
+  - lc_time:
+      - name: default
+        value: en_US.UTF-8
+      - name: isReboot
+        value: n
+      - name: range
+        value: [en_US.UTF-8|zh_CN.UTF-8]
+      - name: describe
+        value: The lc time.
+  - default_text_search_config:
+      - name: default
+        value: pg_catalog.english
+      - name: isReboot
+        value: n
+      - name: range
+        value: [pg_catalog.english|pg_catalog.simple]
+      - name: describe
+        value: The default text search config.
+  - deadlock_timeout:
+      - name: default
+        value: 1s
+      - name: isReboot
+        value: n
+      - name: range
+        value: [1ms-2147483647ms]
+      - name: describe
+        value: The deadlock timeout.
+  - restart_after_crash:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The restart after crash.
+  - shared_preload_libraries:
+      - name: default
+        value: bg_mon,pg_stat_statements,pgextwlist,pg_auth_mon,set_user,timescaledb,pg_cron,pg_stat_kcache
+      - name: isReboot
+        value: y
+      - name: range
+        value: [the shared preload libraries]
+      - name: describe
+        value: The shared preload libraries.
+  - track_io_timing:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The track io timing.
+  - track_activity_query_size:
+      - name: default
+        value: 1kB
+      - name: isReboot
+        value: y
+      - name: range
+        value: [100B-100kB]
+      - name: describe
+        value: The track activity query size.
+  - pg_stat_statements.max:
+      - name: default
+        value: 10000
+      - name: isReboot
+        value: y
+      - name: range
+        value: [1000-]
+      - name: describe
+        value: The pg stat statements param max.
+  - pg_stat_statements.track:
+      - name: default
+        value: all
+      - name: isReboot
+        value: n
+      - name: range
+        value: [all|top|none]
+      - name: describe
+        value: The pg stat statements param track.
+  - pg_stat_statements.track_utility:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The pg stat statements param track utility.
+  - pg_stat_statements.save:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: The pg stat statements param track utility.
+  - pgaudit.log:
+      - name: default
+        value: 'NONE'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [READ,WRITE,FUNCTION,ROLE,DDL,MISC,MISC_SET,ALL,NONE]
+      - name: describe
+        value: Specifies which classes of statements will be logged by session audit logging.
+  - pgaudit.log_catalog:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Specifies that session logging should be enabled in the case where all relations in a statement are in pg_catalog.
+  - pgaudit.log_client:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: pecifies whether log messages will be visible to a client process such as psql.
+  - pgaudit.log_level:
+      - name: default
+        value: 'log'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [log|error|fatal|panic]
+      - name: describe
+        value: Specifies the log level that will be used for log entries (see Message Severity Levels for valid levels) but note that ERROR, FATAL, and PANIC are not allowed). This setting is used for regression testing and may also be useful to end users for testing or other purposes.Note that pgaudit.log_level is only enabled when pgaudit.log_client is on; otherwise the default will be used.
+  - pgaudit.log_parameter:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Specifies that audit logging should include the parameters that were passed with the statement.
+  - pgaudit.log_relation:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Specifies whether session audit logging should create a separate log entry for each relation (TABLE, VIEW, etc.) referenced in a SELECT or DML statement.
+  - pgaudit.log_rows:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Specifies that audit logging should include the rows retrieved or affected by a statement. When enabled the rows field will be included after the parameter field.
+  - pgaudit.log_statement:
+      - name: default
+        value: 'on'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Specifies whether logging will include the statement text and parameters (if enabled). Depending on requirements, an audit log might not require this and it makes the logs less verbose.
+  - pgaudit.log_statement_once:
+      - name: default
+        value: 'off'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [on|off]
+      - name: describe
+        value: Specifies whether logging will include the statement text and parameters with the first log entry for a statement/substatement combination or with every entry.
+  - pgaudit.role:
+      - name: default
+        value: ''
+      - name: isReboot
+        value: n
+      - name: range
+        value: []
+      - name: describe
+        value: Specifies the master role to use for object audit logging.
+  - password_encryption:
+      - name: default
+        value: 'md5'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [md5|scram-sha-256]
+      - name: describe
+        value: Chooses the algorithm for encrypting passwords.
+  - vacuum_cost_page_miss:
+      - name: default
+        value: '2'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0-10000]
+      - name: describe
+        value: Vacuum cost for a page not found in the buffer cache.
+  - wal_keep_size:
+      - name: default
+        value: '2048MB'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [0MB-2147483647MB]
+      - name: describe
+        value: Sets the size of WAL files held for standby servers.
+  - log_temp_files:
+      - name: default
+        value: '0'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [-1-2147483647]
+      - name: describe
+        value: Log the use of temporary files larger than this number of kilobytes.
+  - compute_query_id:
+      - name: default
+        value: 'auto'
+      - name: isReboot
+        value: n
+      - name: range
+        value: [auto|regress|on|off]
+      - name: describe
+        value: Compute query identifiers.

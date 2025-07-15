@@ -1,0 +1,19 @@
+name: PostgreSQL # 中间件类型
+version: 2.5.2-1.0.1 # 包版本
+app:
+  version: # 中间件支持版本
+    - 16.1
+    - 14.13
+    - 14.7
+    - 14.2
+    - 13.8
+    - 13.6
+    - 13.5
+    - 12.10
+    - 11.15
+  # deprecatedVersion: # 过期版本
+  #   - v1
+owner: harmonycloud # 供应商
+type: db # 类型
+chartType: PostgreSQL
+description: CloudDB PostgreSQL数据库 # 描述

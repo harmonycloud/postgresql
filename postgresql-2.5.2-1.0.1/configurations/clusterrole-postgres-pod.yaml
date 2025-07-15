@@ -1,0 +1,71 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: clusterrole-postgres-pod
+spec:
+  template: |
+    {{ if .Values.rbac.create }}
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: default
+      labels:
+        app.kubernetes.io/name: postgresql-operator
+        app.kubernetes.io/instance: {{ .Globe.Name }}
+    rules:
+    - apiGroups:
+      - ""
+      resources:
+      - configmaps
+      verbs:
+      - create
+      - delete
+      - deletecollection
+      - get
+      - list
+      - patch
+      - update
+      - watch
+    - apiGroups:
+      - ""
+      resources:
+      - endpoints
+      verbs:
+      - create
+      - delete
+      - deletecollection
+      - get
+      - list
+      - patch
+      - update
+      - watch
+    # Patroni needs to watch pods
+    - apiGroups:
+      - ""
+      resources:
+      - pods
+      verbs:
+      - get
+      - list
+      - patch
+      - update
+      - watch
+    # to let Patroni create a headless service
+    - apiGroups:
+      - ""
+      resources:
+      - services
+      verbs:
+      - create
+    {{- if toString .Values.configKubernetes.spilo_privileged | eq "true" }}
+    # to run privileged pods
+    - apiGroups:
+      - extensions
+      resources:
+      - podsecuritypolicies
+      resourceNames:
+      - privileged
+      verbs:
+      - use
+    {{- end }}
+    {{ end }}

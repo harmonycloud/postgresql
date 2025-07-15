@@ -1,0 +1,23 @@
+middlewareDefinition: postgresql-standalone
+values:
+  - name: postgresql
+    path: spec.parameters.postgresql.parameters
+    parameters:
+      - listen_addresses:
+          - name: default
+            value: "*"
+          - name: isReboot
+            value: y
+          - name: range
+            value: [ 0.0.0.0|* ]
+          - name: describe
+            value: Sets the host name or IP address(es) to listen to.
+      - tcp_keepalives_idle:
+          - name: default
+            value: 900
+          - name: isReboot
+            value: n
+          - name: range
+            value: [ 0-2147483647 ]
+          - name: describe
+            value: The tcp keepalives idle.

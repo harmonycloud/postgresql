@@ -1,0 +1,120 @@
+target: Pgbouncer
+parameters:
+  - pool_mode:
+      - name: default
+        value: transaction
+      - name: isReboot
+        value: y
+      - name: range
+        value: [session|transaction]
+      - name: describe
+        value: Set the pool mode specific to this database.
+  - auth_type:
+      - name: default
+        value: md5
+      - name: isReboot
+        value: y
+      - name: range
+        value: [cert|md5|scram-sha-256|plain|trust|any|hba|pam]
+      - name: describe
+        value: How to authenticate users.
+  - ignore_startup_parameters:
+      - name: default
+        value: "extra_float_digits"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [the ignore startup parameters]
+      - name: describe
+        value: If you need to specify multiple values, use a comma-separated list (e.g. options,extra_float_digits).
+  - log_connections:
+      - name: default
+        value: "0"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0|1]
+      - name: describe
+        value: Log successful logins.
+  - log_disconnections:
+      - name: default
+        value: "0"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0|1]
+      - name: describe
+        value: Log disconnections with reasons.
+  - default_pool_size:
+      - name: default
+        value: 'PGMaxConnections/PgbouncerNumberOfInstances/2'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0-1000]
+      - name: describe
+        value: How many server connections to allow per user/database pair.
+  - min_pool_size:
+      - name: default
+        value: 'PGMaxConnections/PgbouncerNumberOfInstances/2/2'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0-1000]
+      - name: describe
+        value: Set the minimum pool size for this database.
+  - reserve_pool_size:
+      - name: default
+        value: 'PGMaxConnections/PgbouncerNumberOfInstances/2/2'
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0-1000]
+      - name: describe
+        value: How many additional connections to allow to a pool (see reserve_pool_timeout). 0 disables.
+  - max_client_conn:
+      - name: default
+        value: "10000"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [25-1000000]
+      - name: describe
+        value: Maximum number of client connections allowed.
+  - max_db_connections:
+      - name: default
+        value: "PGMaxConnections/PgbouncerNumberOfInstances"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0-1000000]
+      - name: describe
+        value: Do not allow more than this many server connections per database (regardless of user). This considers the PgBouncer database that the client has connected to, not the PostgreSQL database of the outgoing connection.
+  - idle_transaction_timeout:
+      - name: default
+        value: "600"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0-1000000]
+      - name: describe
+        value: If a client has been in “idle in transaction” state longer, it will be disconnected. [seconds]
+  - server_login_retry:
+      - name: default
+        value: "5"
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0-1000000]
+      - name: describe
+        value: If login to the server failed, because of failure to connect or from authentication, the pooler waits this much before retrying to connect. During the waiting interval, new clients trying to connect to the failing server will get an error immediately without another connection attempt. [seconds]
+  - max_prepared_statements:
+      - name: default
+        value: 10
+      - name: isReboot
+        value: y
+      - name: range
+        value: [0-1000]
+      - name: describe
+        value: When this is set to a non-zero value PgBouncer tracks protocol-level named prepared statements related commands sent by the client in transaction and statement pooling mode.
+

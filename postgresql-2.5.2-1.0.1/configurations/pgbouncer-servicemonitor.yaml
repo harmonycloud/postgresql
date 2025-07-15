@@ -1,0 +1,30 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: pgbouncer-servicemonitor
+spec:
+  template: |
+    {{- if .Values.enableConnectionPooler }}
+    apiVersion: monitoring.coreos.com/v1
+    kind: ServiceMonitor
+    metadata:
+      generation: 1
+      labels:
+        app: {{ .Globe.Name }}-pgbouncer-exporter-monitor
+        spilo-role: master
+      name: {{ .Globe.Name }}-pgbouncer-exporter-monitor
+    spec:
+      endpoints:
+        - port: {{ .Globe.Name }}-pgbouncer-exporter
+          interval: 15s
+          scrapeTimeout: 10s
+          relabelings:
+            - replacement: pgsql-pooler
+              targetLabel: middleware
+            - sourceLabels: [service]
+              replacement: {{ .Globe.Name }}-pgbouncer
+              targetLabel: service
+      selector:
+        matchLabels:
+          connection-pooler:  {{ .Globe.Name }}-pgbouncer
+    {{- end }}
