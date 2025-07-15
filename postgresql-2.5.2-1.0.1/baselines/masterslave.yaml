@@ -3,7 +3,7 @@ kind: MiddlewareBaseline
 metadata:
   name: postgresql-master-slave
   annotations:
-    baselineName: "14.7 主从版"
+    baselineName: "主从版"
     description: "主从版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
 spec:
   operatorBaseline:
