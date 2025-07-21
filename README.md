@@ -1,2 +1,2 @@
-# ds-postgresql
+# postgresql
 

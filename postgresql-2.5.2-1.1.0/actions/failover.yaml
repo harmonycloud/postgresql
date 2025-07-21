@@ -20,7 +20,7 @@ spec:
           - "mid"
           - "-n"
           - "{{ .Necessary.namespace }}"
-          - "{{ .Necessary.middlewareName }}"
+          - "{{ .Globe.MiddlewareName }}"
           - "-o"
           - "jsonpath={.status.customResources.include.pods[?(@.type==\"sync_slave\")].name}"
     - name: getPatroniService
@@ -34,7 +34,7 @@ spec:
           - "svc"
           - "-n"
           - "{{ .Necessary.namespace }}"
-          - "{{ .Necessary.middlewareName }}-patroni"
+          - "{{ .Globe.MiddlewareName }}-patroni"
           - "-o"
           - "jsonpath={.spec.ports[?(@.name==\"patroni\")].port}"
     - name: failover
@@ -51,4 +51,4 @@ spec:
           - "--"
           - "bash"
           - "-c"
-          - "curl -s -X POST -w '\n%{http_code}\n' http://{{ .Necessary.middlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\"candidate\": \"{{ .Step.getPatroniPodName.output }}\"}'"
+          - "curl -s -X POST -w '\n%{http_code}\n' http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\"candidate\": \"{{ .Step.getPatroniPodName.output }}\"}'"

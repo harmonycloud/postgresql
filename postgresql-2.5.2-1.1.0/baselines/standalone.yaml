@@ -11,16 +11,18 @@ spec:
     gvkName: v1
   necessary:
     repository: ""
-    volume:
-      size: ""
-      storageClass: ""
     resource:
-      limits:
-        cpu: ""
-        memory: ""
-      requests:
-        cpu: ""
-        memory: ""
+      postgresql:
+        limits:
+          cpu: ""
+          memory: ""
+        requests:
+          cpu: ""
+          memory: ""
+        replicas: "1"
+        volume:
+          size: ""
+          storageClass: ""
   preActions:
     - name: pre-pgsql-logging
       parameters:

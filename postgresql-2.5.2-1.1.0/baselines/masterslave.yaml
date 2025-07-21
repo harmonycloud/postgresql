@@ -11,17 +11,18 @@ spec:
     gvkName: v1
   necessary:
     repository: ""
-    numberOfInstances: ""
-    volume:
-      size: ""
-      storageClass: ""
     resource:
-      limits:
-        cpu: ""
-        memory: ""
-      requests:
-        cpu: ""
-        memory: ""
+      postgresql:
+        limits:
+          cpu: ""
+          memory: ""
+        requests:
+          cpu: ""
+          memory: ""
+        replicas: "1"
+        volume:
+          size: ""
+          storageClass: ""
   preActions:
     - name: pre-pgsql-logging
       parameters:
@@ -55,7 +56,7 @@ spec:
     volume:
       size: "{{ .Necessary.volume.size }}"
       storageClass: "{{ .Necessary.volume.storageClass }}"
-    numberOfInstances: "{{ .Necessary.numberOfInstances }}"
+    numberOfInstances: "{{ .Necessary.resource.postgresql.replicas }}"
     users:
       healthcheck: [ ]
     userPasswords:
@@ -209,11 +210,11 @@ spec:
             cluster-name: "{{ .Globe.Name }}"
     resources:
       limits:
-        cpu: '"{{ .Necessary.resource.limits.cpu }}"'
-        memory: '"{{ .Necessary.resource.limits.memory }}"'
+        cpu: '"{{ .Necessary.resource.postgresql.limits.cpu }}"'
+        memory: '"{{ .Necessary.resource.postgresql.limits.memory }}"'
       requests:
-        cpu: '"{{ .Necessary.resource.requests.cpu }}"'
-        memory: '"{{ .Necessary.resource.requests.memory }}"'
+        cpu: '"{{ .Necessary.resource.postgresql.requests.cpu }}"'
+        memory: '"{{ .Necessary.resource.postgresql.requests.memory }}"'
     patroni:
       ttl: 30
       loop_wait: 10
