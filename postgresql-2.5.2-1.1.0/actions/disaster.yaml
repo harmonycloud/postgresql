@@ -1,0 +1,203 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pgsql-disaster
+spec:
+  baselineType: "OpsAction"
+  actionType: "gossipDisaster"
+  necessary:
+    handleType: ""
+    address: ""
+    password: "string"
+    role: "string"
+    target:
+      middlewareName: "string"
+      address: ""
+      password: "string"
+      clusterId: ""
+    gossip:
+      advertiseAddr: ""
+      advertisePort: ""
+      repository: "string"
+      target:
+        advertiseAddr: ""
+        advertisePort: ""
+  steps:
+    - name: create-gossip-service 
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{ if .Necessary.handleType != "delete" }}
+            ports: [
+              {
+                name: "tcp"
+                port: 8081
+                protocol: "TCP"
+                targetPort: 8081
+              },
+              {
+                name: "udp"
+                port: 8081
+                protocol: "UDP"
+                targetPort: 8081
+              },
+            ]
+            selector:
+              app.kubernetes.io/instance: "{{ .Globe.MiddlewareName }}-gc"
+              app.kubernetes.io/name: "agent"
+            type: ClusterIP
+            {{ end }}
+          }
+        }
+        resource: {
+          apiversion: "v1"
+          kind: "Service"
+          name: "{{ .Globe.MiddlewareName }}-gc-agent-svc"
+          namespace: "{{ .Globe.Namespace }}"
+        }
+    - name: create-data-syncer # 创建数据同步器
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{ if .Necessary.handleType != "delete" }}
+            enable: false
+            config: {
+              source: {
+                clusterName: "{{ .Globe.MiddlewareName }}"
+                address: "{{ .Necessary.address }}"
+                user: "postgres"
+                password: "{{ .Necessary.password }}"
+              }
+              target: {
+                clusterName: "{{ .Necessary.target.middlewareName }}"
+                address: "{{ .Necessary.target.address }}"
+                user: "postgres"
+                password: "{{ .Necessary.target.password }}"
+              }
+            }
+            {{ end }}
+          }
+          resource: {
+            apiversion: "pgsql.middleware.hc.cn/v1alpha1"
+            kind: "PgsqlReplicator"
+            name: "{{ .Globe.MiddlewareName }}-data"
+            namespace: "{{ .Globe.Namespace }}"
+            labels: {
+              oppositeClusterId: "{{ .Necessary.target.clusterId }}"
+            }
+          }
+        }
+    - name: create-gossip-cluster
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{ if .Necessary.handleType != "delete" }}
+            DRCluster: {
+              clusterName: "{{ .Globe.MiddlewareName }}"
+              clusterNamespace: "{{ .Globe.Namespace }}"
+              clusterKind: "postgresql"
+              operateEndpoint: "replicator.middleware-operator:8082"
+              replicatorKind: "PgsqlReplicator"
+              replicatorName: "{{ .Globe.MiddlewareName }}-data"
+              replicatorNamespace: "{{ .Globe.Namespace }}"
+              role: "{{ .Necessary.role }}"
+            }
+            config: {
+              advertiseAddr: "{{ .Necessary.gossip.advertiseAddr }}"
+              advertisePort: "{{ .Necessary.gossip.advertisePort }}"
+              joinInterval: 10
+              peers: [
+                {
+                  advertiseAddr: "{{ .Necessary.gossip.target.advertiseAddr }}"
+                  advertisePort: "{{ .Necessary.gossip.target.advertisePort }}"
+                },
+              ]
+              probeInterval: 5
+              pushPullInterval: 10
+              stateSyncInterval: 10
+            }
+            helmValues: {
+              image: {
+                repository: "{{ .Necessary.gossip.repository }}"
+              }
+              replicas: 1
+            }
+            meta: {
+              groupID: "{{ if eq .Necessary.role "master" }}1{{ else }}2{{ end }}"
+              region: "{{ .Necessary.target.clusterId}}"
+            }
+            {{ end }}
+          }
+        }
+        resource: {
+          apiversion: "gossip.middleware.hc.cn/v1alpha1"
+          kind: "GossipCluster"
+          name: "{{ .Globe.MiddlewareName }}-gc"
+          namespace: "{{ .Globe.Namespace }}"
+        }
+    - name: gossipWaitForReady
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - '{{ if .Necessary.handleType != "delete" && .Necessary.role == "slave" }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 10 http://{{ .Necessary.gossip.advertiseAddr }}:{{ .Necessary.gossip.advertisePort }}/health >/dev/null && break; done && echo "true" {{ else }} echo 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+    - name: targetGossipWaitForReady
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - '{{ if .Necessary.handleType != "delete" && .Necessary.role == "slave" }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 5 http://{{ .Necessary.gossip.target.advertiseAddr }}:{{ .Necessary.gossip.target.advertisePort }}/health >/dev/null && break; done && echo "true" {{ else }} echo 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+    - name: editPgsqlReplicator
+      type: "KubectlEdit"
+      cue: |
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            {{ if .Necessary.handleType != "delete" && .Necessary.role == "slave" && .Step.gossipWaitForReady.output == "true" && .Step.targetGossipWaitForReady.output == "true" }}
+            enable: true
+            {{ end }}
+          }
+        }
+        resource: {
+          apiversion: "pgsql.middleware.hc.cn/v1alpha1"
+          kind: "PgsqlReplicator"
+          name: "{{ .Globe.MiddlewareName }}-data"
+          namespace: "{{ .Globe.Namespace }}"
+        }
+    - name: updateMiddlewareAnnotations
+      cmd:
+        command:
+          - '{{ if .Necessary.handleType != "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disaster/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disaster/disasterSyncer-{{ end }}'
+          - '{{ if .Necessary.handleType != "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disaster/dataSyncer="pgsql.middleware.hc.cn/v1alpha1/PgsqlReplicator/{{ .Globe.MiddlewareName }}-data"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disaster/dataSyncer-{{ end }}'
+    - name: deleteDataSyncer
+      cmd:
+        command:
+          - "{{ if .Necessary.handleType != 'delete' }}echo 1{{ else }}kubectl delete pgsqlreplicator {{ .Globe.MiddlewareName }}-data -n {{ .Globe.Namespace }}{{ end }}"
+    - name: deleteGossipCluster
+      cmd:
+        command:
+          - "{{ if .Necessary.handleType != 'delete' }}echo 1{{ else }}kubectl delete gossipcluster {{ .Globe.MiddlewareName }}-gc -n {{ .Globe.Namespace }}{{ end }}"
+    - name: deleteGossipService
+      cmd:
+        command:
+          - "{{ if .Necessary.handleType != 'delete' }}echo 1{{ else }}kubectl delete svc {{ .Globe.MiddlewareName }}-gc-agent-svc -n {{ .Globe.Namespace }}{{ end }}"
+    - name: removePgClusterStandby
+      cmd:
+        command:
+          - "{{ if .Necessary.handleType != 'delete' }}echo 1{{ else }}kubectl patch postgresql {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} --type=merge -p '{\"spec\":{\"standby\":null}}'{{ end }}"
