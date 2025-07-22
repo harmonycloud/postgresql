@@ -54,8 +54,8 @@ spec:
     teamId: harmonycloud
     enableHostNetwork: false
     volume:
-      size: "{{ .Necessary.volume.size }}"
-      storageClass: "{{ .Necessary.volume.storageClass }}"
+      size: "{{ .Necessary.resource.postgresql.volume.size }}"
+      storageClass: "{{ .Necessary.resource.postgresql.volume.storageClass }}"
     numberOfInstances: "{{ .Necessary.resource.postgresql.replicas }}"
     users:
       healthcheck: [ ]
