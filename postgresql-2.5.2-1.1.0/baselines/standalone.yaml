@@ -23,6 +23,7 @@ spec:
         volume:
           size: ""
           storageClass: ""
+    password: "Hc@Cloud01"
   preActions:
     - name: pre-pgsql-logging
       parameters:
@@ -60,8 +61,8 @@ spec:
     users:
       healthcheck: [ ]
     userPasswords:
-      postgres: "Hc@Cloud01"
-      standby: "Hc@Cloud01"
+      postgres: "{{ .Necessary.password }}"
+      standby: "{{ .Necessary.password }}"
       healthcheck: healthcheck@Cloud01
     postgresql:
       version: "14.7"
