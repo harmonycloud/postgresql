@@ -32,7 +32,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if ne .Necessary.handleType "delete" }}
+            {{ if eq .Necessary.handleType "create" }}
             ports: [
               {
                 name: "tcp"
@@ -45,12 +45,13 @@ spec:
                 port: 8081
                 protocol: "UDP"
                 targetPort: 8081
-              },
+              }
             ]
-            selector:
-              app.kubernetes.io/instance: "{{ .Globe.MiddlewareName }}-gc"
-              app.kubernetes.io/name: "agent"
-            type: ClusterIP
+            selector: {
+              "app.kubernetes.io/instance": "{{ .Globe.MiddlewareName }}-gc"
+              "app.kubernetes.io/name": "agent"
+            }
+            type: "ClusterIP"
             {{ end }}
           }
           resource: {
@@ -68,7 +69,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if ne .Necessary.handleType "delete" }}
+            {{ if eq .Necessary.handleType "create" }}
             enable: false
             config: {
               target: {
@@ -106,7 +107,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if ne .Necessary.handleType "delete" }}
+            {{ if eq .Necessary.handleType "create" }}
             DRCluster: {
               clusterName: "{{ .Globe.MiddlewareName }}"
               clusterNamespace: "{{ .Globe.Namespace }}"
@@ -156,14 +157,14 @@ spec:
         expose: true
       cmd:
         command:
-          - '{{ if and (ne .Necessary.handleType "delete") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 10 http://{{ .Necessary.gossip.advertiseAddr }}:{{ .Necessary.gossip.advertisePort }}/health >/dev/null && break; done && print "true" {{ else }} print 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 10 http://{{ .Necessary.gossip.advertiseAddr }}:{{ .Necessary.gossip.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
     - name: targetGossipWaitForReady
       output:
         type: "string"
         expose: true
       cmd:
         command:
-          - '{{ if and (ne .Necessary.handleType "delete") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 5 http://{{ .Necessary.gossip.target.advertiseAddr }}:{{ .Necessary.gossip.target.advertisePort }}/health >/dev/null && break; done && print "true" {{ else }} print 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 5 http://{{ .Necessary.gossip.target.advertiseAddr }}:{{ .Necessary.gossip.target.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
     - name: editPgsqlReplicator
       type: "KubectlEdit"
       cue: |
@@ -172,7 +173,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if and (and (ne .Necessary.handleType "delete") (eq .Necessary.role "slave")) (and (eq .Step.gossipWaitForReady.output "true") (eq .Step.targetGossipWaitForReady.output "true")) }}
+            {{ if and (and (eq .Necessary.handleType "update") (eq .Necessary.role "slave")) (and (eq .Step.gossipWaitForReady.output "true") (eq .Step.targetGossipWaitForReady.output "true")) }}
             enable: true
             {{ end }}
           }
@@ -186,22 +187,22 @@ spec:
     - name: updateMiddlewareAnnotations
       cmd:
         command:
-          - '{{ if ne .Necessary.handleType "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer-{{ end }}'
-          - '{{ if ne .Necessary.handleType "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer="pgsql.middleware.hc.cn/v1alpha1/PgsqlReplicator/{{ .Globe.MiddlewareName }}-data"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer-{{ end }}'
-          - '{{ if ne .Necessary.handleType "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId="{{ .Necessary.opposite.clusterId }}"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId-{{ end }}'
+          - '{{ if eq .Necessary.handleType "update" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer-{{ end }}'
+          - '{{ if eq .Necessary.handleType "update" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer="pgsql.middleware.hc.cn/v1alpha1/PgsqlReplicator/{{ .Globe.MiddlewareName }}-data"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer-{{ end }}'
+          - '{{ if eq .Necessary.handleType "update" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId="{{ .Necessary.opposite.clusterId }}"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId-{{ end }}'
     - name: deleteDataSyncer
       cmd:
         command:
-          - '{{ if ne .Necessary.handleType "delete" }}print 1{{ else }}kubectl delete pgsqlreplicator {{ .Globe.MiddlewareName }}-data -n {{ .Globe.Namespace }}{{ end }'
+          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete pgsqlreplicator {{ .Globe.MiddlewareName }}-data -n {{ .Globe.Namespace }}{{ end }'
     - name: deleteGossipCluster
       cmd:
         command:
-          - '{{ if ne .Necessary.handleType "delete" }}print 1{{ else }}kubectl delete gossipcluster {{ .Globe.MiddlewareName }}-gc -n {{ .Globe.Namespace }}{{ end }}'
+          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete gossipcluster {{ .Globe.MiddlewareName }}-gc -n {{ .Globe.Namespace }}{{ end }}'
     - name: deleteGossipService
       cmd:
         command:
-          - '{{ if ne .Necessary.handleType "delete" }}print 1{{ else }}kubectl delete svc {{ .Globe.MiddlewareName }}-gc-agent-svc -n {{ .Globe.Namespace }}{{ end }}'
+          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete svc {{ .Globe.MiddlewareName }}-gc-agent-svc -n {{ .Globe.Namespace }}{{ end }}'
     - name: removePgClusterStandby
       cmd:
         command:
-          - "{{ if ne .Necessary.handleType \"delete\" }}print 1{{ else }}kubectl patch postgresql {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} --type=merge -p '{\"spec\":{\"standby\":null}}'{{ end }}"
+          - "{{ if ne .Necessary.handleType \"delete\" }}printf 1{{ else }}kubectl patch postgresql {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} --type=merge -p '{\"spec\":{\"standby\":null}}'{{ end }}"

@@ -1,10 +1,10 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareBaseline
 metadata:
-  name: postgresql-master-slave
+  name: postgresql-standalone
   annotations:
-    baselineName: "主从版"
-    description: "主从版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+    baselineName: "标准版"
+    description: "标准版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
 spec:
   operatorBaseline:
     name: postgresql-operator-standard
@@ -23,6 +23,7 @@ spec:
         volume:
           size: ""
           storageClass: ""
+    version: "14.7"
     password: "Hc@Cloud01"
   preActions:
     - name: pre-pgsql-logging
@@ -35,7 +36,7 @@ spec:
         hostNetwork: false
       exposed: true
     - name: pre-pgsql-active-active
-      parameters: { }
+      parameters:
       exposed: false
     - name: pre-pgsql-affinity
       parameters:
@@ -57,7 +58,7 @@ spec:
     volume:
       size: "{{ .Necessary.resource.postgresql.volume.size }}"
       storageClass: "{{ .Necessary.resource.postgresql.volume.storageClass }}"
-    numberOfInstances: "{{ .Necessary.resource.postgresql.replicas }}"
+    numberOfInstances: 1
     users:
       healthcheck: [ ]
     userPasswords:
@@ -65,7 +66,7 @@ spec:
       standby: "{{ .Necessary.password }}"
       healthcheck: healthcheck@Cloud01
     postgresql:
-      version: "14.7"
+      version: '"{{ .Necessary.version }}"'
       parameters:
         archive_command: /bin/true
         autovacuum: "on"
@@ -211,11 +212,11 @@ spec:
             cluster-name: "{{ .Globe.Name }}"
     resources:
       limits:
-        cpu: '"{{ .Necessary.resource.postgresql.limits.cpu }}"'
-        memory: '"{{ .Necessary.resource.postgresql.limits.memory }}"'
+        cpu: '"{{ .Necessary.resource.limits.cpu }}"'
+        memory: '"{{ .Necessary.resource.limits.memory }}"'
       requests:
-        cpu: '"{{ .Necessary.resource.postgresql.requests.cpu }}"'
-        memory: '"{{ .Necessary.resource.postgresql.requests.memory }}"'
+        cpu: '"{{ .Necessary.resource.requests.cpu }}"'
+        memory: '"{{ .Necessary.resource.requests.memory }}"'
     patroni:
       ttl: 30
       loop_wait: 10
