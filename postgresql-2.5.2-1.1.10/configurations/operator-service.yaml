@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: service
+  name: postgresql-operator-service
 spec:
   template: |
     apiVersion: v1

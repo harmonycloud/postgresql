@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: clusterrole-postgres-pod
+  name: postgresql-operator-clusterrole-postgres-pod
 spec:
   template: |
     {{ if .Values.rbac.create }}

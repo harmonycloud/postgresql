@@ -1,10 +1,10 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareOperatorBaseline
 metadata:
-  name: postgresql-operator-standard
+  name: postgresql-operator-highly-available
   annotations:
-    baselineName: "标准版"
-    description: "标准版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+    baselineName: "高可用版"
+    description: "高可用版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
 spec:
   gvks:
     - name: v1
@@ -248,7 +248,7 @@ spec:
             - watch
   deployment:
     spec:
-      replicas: 1
+      replicas: 3
       selector:
         matchLabels:
           app.kubernetes.io/name: postgresql-operator
@@ -288,22 +288,27 @@ spec:
                 readOnlyRootFilesystem: true
                 runAsNonRoot: true
                 runAsUser: 1000
-          nodeSelector: { }
+          nodeSelector: {}
   configurations:
     - name: "crd-postgresqls"
+      values: {}
     - name: "crd-postgresteams"
-    - name: "crd-operatorconfigurations"
-    - name: "operator-alertrule"
-    - name: "service"
-    - name: "clusterrole-postgres-pod"
+      values: {}
+    - name: "crd-operator-configurations"
+      values: {}
+    - name: "postgresql-operator-alertrule"
+      values: {}
+    - name: "postgresql-operator-service"
+      values: {}
+    - name: "postgresql-operator-clusterrole-postgres-pod"
       values:
         rbac:
           create: true
         configKubernetes:
           spilo_privileged: false
-    - name: "dashboard-configmap"
-      values: { }
-    - name: "operatorconfiguration"
+    - name: "postgresql-operator-dashboard"
+      values: {}
+    - name: "postgresql-operator-operatorconfiguration"
       values:
         configTarget: "OperatorConfigurationCRD"
         configGeneral:

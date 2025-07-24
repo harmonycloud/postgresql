@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: operatorconfiguration
+  name: postgresql-operator-operatorconfiguration
 spec:
   template: |    
     {{- if eq .Values.configTarget "OperatorConfigurationCRD" }}

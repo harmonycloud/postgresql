@@ -24,7 +24,7 @@ spec:
         advertiseAddr: ""
         advertisePort: ""
   steps:
-    - name: create-gossip-service 
+    - name: create-gossip-service
       type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
       cue: |
         output: {
@@ -69,7 +69,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if eq .Necessary.handleType "create" }}
+            {{ if ne .Necessary.handleType "delete" }}
             enable: false
             config: {
               target: {
@@ -107,7 +107,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if eq .Necessary.handleType "create" }}
+            {{ if ne .Necessary.handleType "delete" }}
             DRCluster: {
               clusterName: "{{ .Globe.MiddlewareName }}"
               clusterNamespace: "{{ .Globe.Namespace }}"
@@ -187,9 +187,9 @@ spec:
     - name: updateMiddlewareAnnotations
       cmd:
         command:
-          - '{{ if eq .Necessary.handleType "update" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer-{{ end }}'
-          - '{{ if eq .Necessary.handleType "update" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer="pgsql.middleware.hc.cn/v1alpha1/PgsqlReplicator/{{ .Globe.MiddlewareName }}-data"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer-{{ end }}'
-          - '{{ if eq .Necessary.handleType "update" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId="{{ .Necessary.opposite.clusterId }}"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId-{{ end }}'
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer-{{ end }}'
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer="pgsql.middleware.hc.cn/v1alpha1/PgsqlReplicator/{{ .Globe.MiddlewareName }}-data"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer-{{ end }}'
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId="{{ .Necessary.opposite.clusterId }}"{{ else }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId-{{ end }}'
     - name: deleteDataSyncer
       cmd:
         command:

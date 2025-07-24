@@ -1,12 +1,12 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: dashboard-configmap
+  name: postgresql-operator-dashboard
 spec:
   template: |
     kind: ConfigMap
     metadata:
-      name: {{ .Globe.Name }}-postgresql-operator-postgresql-dashboard
+      name: {{ .Globe.Name }}-dashboard
       labels:
         grafana_dashboard: "1"
       namespace: {{ .Globe.Namespace }}
