@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: pgsql-exporter-svc
+  name: postgresql-pgsql-exporter-svc
 spec:
   template: |
     {{- if .Values.monitor.enableExporter }}

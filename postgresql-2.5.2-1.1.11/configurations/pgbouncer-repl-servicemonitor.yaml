@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: pgbouncer-repl-servicemonitor
+  name: postgresql-pgbouncer-repl-servicemonitor
 spec:
   template: |
     {{- if .Values.enableReplicaConnectionPooler }}

@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareConfiguration
 metadata:
-  name: postgres-sc
+  name: postgresql-postgres-sc
 spec:
   template: |
     {{- if  .Values.storageClassName }}
