@@ -32,7 +32,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if eq .Necessary.handleType "create" }}
+            {{- if eq .Necessary.handleType "create" }}
             ports: [
               {
                 name: "tcp"
@@ -60,7 +60,7 @@ spec:
             name: "{{ .Globe.MiddlewareName }}-gc-agent-svc"
             namespace: "{{ .Globe.Namespace }}"
             labels: {
-             middleware.cn/app: "{{ .Globe.MiddlewareName }}"
+              "middleware.cn/app": "{{ .Globe.MiddlewareName }}"
             }
           }
         }
@@ -72,7 +72,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if ne .Necessary.handleType "delete" }}
+            {{- if ne .Necessary.handleType "delete" }}
             enable: false
             config: {
               target: {
@@ -90,7 +90,7 @@ spec:
                 clusterNamespace: "{{ .Necessary.opposite.namespace }}"
               }
             }
-            {{ end }}
+            {{- end }}
           }
           resource: {
             apiversion: "pgsql.middleware.hc.cn/v1alpha1"
@@ -110,7 +110,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if ne .Necessary.handleType "delete" }}
+            {{- if ne .Necessary.handleType "delete" }}
             DRCluster: {
               clusterName: "{{ .Globe.MiddlewareName }}"
               clusterNamespace: "{{ .Globe.Namespace }}"
@@ -190,15 +190,15 @@ spec:
     - name: updateMiddlewareAnnotations
       cmd:
         command:
-          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer-{{ else }}printf 1{{ end }}'
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer="gossip.middleware.hc.cn/v1alpha1/GossipCluster/{{ .Globe.MiddlewareName }}-gc"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/disasterSyncer-{{ else }}printf 1{{ end }}'
           - "&&"
-          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer="pgsql.middleware.hc.cn/v1alpha1/PgsqlReplicator/{{ .Globe.MiddlewareName }}-data"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer-{{ else }}printf 1{{ end }}'
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer="pgsql.middleware.hc.cn/v1alpha1/PgsqlReplicator/{{ .Globe.MiddlewareName }}-data"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/dataSyncer-{{ else }}printf 1{{ end }}'
           - "&&"
-          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId="{{ .Necessary.opposite.clusterId }}"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate middleware {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/targetClusterId-{{ else }}printf 1{{ end }}'
+          - '{{ if eq .Necessary.handleType "create" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/oppositeClusterId="{{ .Necessary.opposite.clusterId }}"{{ else if eq .Necessary.handleType "delete" }}kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/oppositeClusterId-{{ else }}printf 1{{ end }}'
     - name: deleteDataSyncer
       cmd:
         command:
-          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete pgsqlreplicator {{ .Globe.MiddlewareName }}-data -n {{ .Globe.Namespace }}{{ end }'
+          - '{{ if ne .Necessary.handleType "delete" }}printf 1{{ else }}kubectl delete pgsqlreplicator {{ .Globe.MiddlewareName }}-data -n {{ .Globe.Namespace }}{{ end }}'
     - name: deleteGossipCluster
       cmd:
         command:
