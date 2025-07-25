@@ -59,6 +59,9 @@ spec:
             kind: "Service"
             name: "{{ .Globe.MiddlewareName }}-gc-agent-svc"
             namespace: "{{ .Globe.Namespace }}"
+            labels: {
+             middleware.cn/app: "{{ .Globe.MiddlewareName }}"
+            }
           }
         }
     - name: create-data-syncer # 创建数据同步器
