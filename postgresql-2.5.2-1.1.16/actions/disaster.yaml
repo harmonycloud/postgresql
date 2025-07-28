@@ -72,22 +72,22 @@ spec:
         }
         parameters: {
           spec: {
-            {{- if ne .Necessary.handleType "delete" }}
+            {{- if eq .Necessary.handleType "create" }}
             enable: false
             config: {
               target: {
                 clusterName: "{{ .Globe.MiddlewareName }}"
-                address: "{{ .Necessary.address }}"
+                address: "{{ .Necessary.address | default "" }}"
                 user: "postgres"
-                password: "{{ .Necessary.password }}"
+                password: "{{ .Necessary.password | default "" }}"
                 clusterNamespace: "{{ .Globe.Namespace }}"
               }
               source: {
-                clusterName: "{{ .Necessary.opposite.middlewareName }}"
-                address: "{{ .Necessary.opposite.address }}"
+                clusterName: "{{ .Necessary.opposite.middlewareName | default "" }}"
+                address: "{{ .Necessary.opposite.address | default "" }}"
                 user: "postgres"
-                password: "{{ .Necessary.opposite.password }}"
-                clusterNamespace: "{{ .Necessary.opposite.namespace }}"
+                password: "{{ .Necessary.opposite.password | default "" }}"
+                clusterNamespace: "{{ .Necessary.opposite.namespace | default "" }}"
               }
             }
             {{- end }}
@@ -98,7 +98,7 @@ spec:
             name: "{{ .Globe.MiddlewareName }}-data"
             namespace: "{{ .Globe.Namespace }}"
             labels: {
-              oppositeClusterId: "{{ .Necessary.opposite.clusterId }}"
+              oppositeClusterId: "{{ .Necessary.opposite.clusterId | default "" }}"
             }
           }
         }
@@ -112,23 +112,37 @@ spec:
           spec: {
             {{- if ne .Necessary.handleType "delete" }}
             DRCluster: {
+              {{- if hasKey .Necessary "handleType" }}
               clusterName: "{{ .Globe.MiddlewareName }}"
+              {{- end }}
               clusterNamespace: "{{ .Globe.Namespace }}"
               clusterKind: "postgresql"
               operateEndpoint: "replicator.middleware-operator:8082"
               replicatorKind: "PgsqlReplicator"
               replicatorName: "{{ .Globe.MiddlewareName }}-data"
               replicatorNamespace: "{{ .Globe.Namespace }}"
+              {{- if hasKey .Necessary "role" }}
               role: "{{ .Necessary.role }}"
+              {{- end }}
             }
             config: {
+              {{- if hasKey .Necessary.gossip "advertiseAddr" }}
               advertiseAddr: "{{ .Necessary.gossip.advertiseAddr }}"
+              {{- end }}
+              {{- if hasKey .Necessary.gossip "advertisePort" }}
               advertisePort: "{{ .Necessary.gossip.advertisePort }}"
+              {{- end }}
               joinInterval: 10
               peers: [
                 {
+                {{- if hasKey .Necessary.gossip "target" }}
+                  {{- if hasKey .Necessary.gossip.target "advertiseAddr" }}
                   advertiseAddr: "{{ .Necessary.gossip.target.advertiseAddr }}"
+                  {{- end }}
+                  {{- if hasKey .Necessary.gossip.target "advertisePort" }}
                   advertisePort: "{{ .Necessary.gossip.target.advertisePort }}"
+                  {{- end }}
+                {{- end }}
                 },
               ]
               probeInterval: 5
@@ -137,13 +151,21 @@ spec:
             }
             helmValues: {
               image: {
+                {{- if hasKey .Necessary.gossip "repository" }}
                 repository: "{{ .Necessary.gossip.repository }}"
+                {{- end }}
               }
               replicas: 1
             }
             meta: {
+              {{- if hasKey .Necessary "role" }}
               groupID: "{{ if eq .Necessary.role "master" }}1{{ else }}2{{ end }}"
-              region: "{{ .Necessary.opposite.clusterId}}"
+              {{- end }}
+              {{- if hasKey .Necessary "opposite" }}
+              {{- if hasKey .Necessary.opposite "clusterId" }}
+              region: "{{ .Necessary.opposite.clusterId }}"
+              {{- end }}
+              {{- end }}
             }
             {{ end }}
           }

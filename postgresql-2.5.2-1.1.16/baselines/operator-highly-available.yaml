@@ -294,7 +294,7 @@ spec:
       values: {}
     - name: "crd-postgresteams"
       values: {}
-    - name: "crd-operator-configurations"
+    - name: "crd-postgresql-operatorconfigurations"
       values: {}
     - name: "postgresql-operator-alertrule"
       values: {}

@@ -292,7 +292,7 @@ spec:
   configurations:
     - name: "crd-postgresqls"
     - name: "crd-postgresteams"
-    - name: "crd-operatorconfigurations"
+    - name: "crd-postgresql-operatorconfigurations"
     - name: "postgresql-operator-alertrule"
     - name: "postgresql-operator-service"
     - name: "postgresql-operator-clusterrole-postgres-pod"
