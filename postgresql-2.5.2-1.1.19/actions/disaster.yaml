@@ -130,7 +130,7 @@ spec:
               advertiseAddr: "{{ .Necessary.gossip.advertiseAddr }}"
               {{- end }}
               {{- if hasKey .Necessary.gossip "advertisePort" }}
-              advertisePort: "{{ .Necessary.gossip.advertisePort }}"
+              advertisePort: {{ .Necessary.gossip.advertisePort }}
               {{- end }}
               joinInterval: 10
               peers: [
@@ -140,7 +140,7 @@ spec:
                   advertiseAddr: "{{ .Necessary.gossip.target.advertiseAddr }}"
                   {{- end }}
                   {{- if hasKey .Necessary.gossip.target "advertisePort" }}
-                  advertisePort: "{{ .Necessary.gossip.target.advertisePort }}"
+                  advertisePort: {{ .Necessary.gossip.target.advertisePort }}
                   {{- end }}
                 {{- end }}
                 },
@@ -159,7 +159,7 @@ spec:
             }
             meta: {
               {{- if hasKey .Necessary "role" }}
-              groupID: "{{ if eq .Necessary.role "master" }}1{{ else }}2{{ end }}"
+              groupID: {{ if eq .Necessary.role "master" }}1{{ else }}2{{ end }}
               {{- end }}
               {{- if hasKey .Necessary "opposite" }}
               {{- if hasKey .Necessary.opposite "clusterId" }}
