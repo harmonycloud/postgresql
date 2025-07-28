@@ -1,5 +1,5 @@
 name: PostgreSQL # 中间件类型
-version: 2.5.2-1.1.16 # 包版本
+version: 2.5.2-1.1.18 # 包版本
 app:
   version: # 中间件支持版本
     - 16.1
