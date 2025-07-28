@@ -5,7 +5,7 @@ values:
     parameters:
       - tcp_keepalives_idle:
           - name: default
-            value: 900
+            value: '900'
           - name: isReboot
             value: n
           - name: range
@@ -14,7 +14,7 @@ values:
             value: The tcp keepalives idle.
       - tcp_keepalives_interval:
           - name: default
-            value: 100
+            value: '100'
           - name: isReboot
             value: n
           - name: range
@@ -23,7 +23,7 @@ values:
             value: The tcp keepalives interval.
       - tcp_keepalives_count:
           - name: default
-            value: 0
+            value: '0'
           - name: isReboot
             value: n
           - name: range
@@ -41,7 +41,7 @@ values:
             value: The huge pages.
       - temp_buffers:
           - name: default
-            value: 8192KB
+            value: '8192KB'
           - name: isReboot
             value: n
           - name: range
@@ -50,7 +50,7 @@ values:
             value: The temp buffers, a multiple of 8 KB.
       - work_mem:
           - name: default
-            value: 4096KB
+            value: '4096KB'
           - name: isReboot
             value: n
           - name: range
@@ -59,7 +59,7 @@ values:
             value: The work mem.
       - log_statement:
           - name: default
-            value: none
+            value: 'none'
           - name: isReboot
             value: n
           - name: range
@@ -68,7 +68,7 @@ values:
             value: Sets the type of statements logged.
       - vacuum_cost_delay:
           - name: default
-            value: 0ms
+            value: '0ms'
           - name: isReboot
             value: n
           - name: range
@@ -77,7 +77,7 @@ values:
             value: The vacuum cost delay.
       - vacuum_cost_limit:
           - name: default
-            value: 200
+            value: '200'
           - name: isReboot
             value: n
           - name: range
@@ -86,7 +86,7 @@ values:
             value: The unit of parameter vacuum_cost_limit is millisecond.
       - bgwriter_delay:
           - name: default
-            value: 200ms
+            value: '200ms'
           - name: isReboot
             value: n
           - name: range
@@ -95,7 +95,7 @@ values:
             value: The bgwriter delay.
       - bgwriter_lru_maxpages:
           - name: default
-            value: 100
+            value: '100'
           - name: isReboot
             value: n
           - name: range
@@ -104,7 +104,7 @@ values:
             value: The bgwriter lru maxpages.
       - bgwriter_lru_multiplier:
           - name: default
-            value: 2
+            value: '2'
           - name: isReboot
             value: n
           - name: range
@@ -113,7 +113,7 @@ values:
             value: The bgwriter lru multiplier.
       - bgwriter_flush_after:
           - name: default
-            value: 256
+            value: '256'
           - name: isReboot
             value: n
           - name: range
@@ -122,7 +122,7 @@ values:
             value: The bgwriter flush after, a multiple of 8 KB(*8kB).
       - max_worker_processes:
           - name: default
-            value: 8
+            value: '8'
           - name: isReboot
             value: y
           - name: range
@@ -131,7 +131,7 @@ values:
             value: The max worker processes.
       - old_snapshot_threshold:
           - name: default
-            value: -1
+            value: '-1'
           - name: isReboot
             value: y
           - name: range
@@ -140,7 +140,7 @@ values:
             value: The old snapshot threshold, the unit is min.
       - backend_flush_after:
           - name: default
-            value: 0
+            value: '0'
           - name: isReboot
             value: n
           - name: range
@@ -149,7 +149,7 @@ values:
             value: The backend flush after, a multiple of 8 KB(*8kB).
       - wal_level:
           - name: default
-            value: replica
+            value: 'replica'
           - name: isReboot
             value: y
           - name: range
@@ -203,7 +203,7 @@ values:
             value: Compresses full-page writes written in WAL file.
       - wal_writer_delay:
           - name: default
-            value: 200ms
+            value: '200ms'
           - name: isReboot
             value: n
           - name: range
@@ -212,7 +212,7 @@ values:
             value: The wal writer delay.
       - wal_writer_flush_after:
           - name: default
-            value: 1024KB
+            value: '1024KB'
           - name: isReboot
             value: n
           - name: range
@@ -221,7 +221,7 @@ values:
             value: The wal writer flush after, a multiple of 8 KB(*8kB).
       - commit_delay:
           - name: default
-            value: 0
+            value: '0'
           - name: isReboot
             value: n
           - name: range
@@ -230,7 +230,7 @@ values:
             value: The commit delay.
       - checkpoint_timeout:
           - name: default
-            value: 5min
+            value: '5min'
           - name: isReboot
             value: n
           - name: range
@@ -248,7 +248,7 @@ values:
             value: Sets the minimum size to shrink the WAL to.
       - harmonycloud_archive_retention_time:
           - name: default
-            value: "7d"
+            value: '7d'
           - name: isReboot
             value: n
           - name: range
@@ -257,7 +257,7 @@ values:
             value: The harmonycloud archive retention time.This parameter takes effect after incremental backup is enabled.
       - max_wal_senders:
           - name: default
-            value: 10
+            value: '10'
           - name: isReboot
             value: y
           - name: range
@@ -266,7 +266,7 @@ values:
             value: The max wal senders.
       - wal_sender_timeout:
           - name: default
-            value: 1min
+            value: '1min'
           - name: isReboot
             value: n
           - name: range
@@ -275,7 +275,7 @@ values:
             value: The wal sender timeout.
       - max_replication_slots:
           - name: default
-            value: 10
+            value: '10'
           - name: isReboot
             value: y
           - name: range
@@ -284,7 +284,7 @@ values:
             value: The max replication slots.
       - max_standby_archive_delay:
           - name: default
-            value: 30s
+            value: '30s'
           - name: isReboot
             value: n
           - name: range
@@ -293,7 +293,7 @@ values:
             value: The max standby archive delay.
       - max_standby_streaming_delay:
           - name: default
-            value: 30s
+            value: '30s'
           - name: isReboot
             value: n
           - name: range
@@ -302,7 +302,7 @@ values:
             value: The max standby streaming delay.
       - wal_receiver_status_interval:
           - name: default
-            value: 10s
+            value: '10s'
           - name: isReboot
             value: n
           - name: range
@@ -320,7 +320,7 @@ values:
             value: The hot standby feedback.
       - random_page_cost:
           - name: default
-            value: 4
+            value: '4'
           - name: isReboot
             value: n
           - name: range
@@ -329,7 +329,7 @@ values:
             value: The random page cost.
       - constraint_exclusion:
           - name: default
-            value: partition
+            value: 'partition'
           - name: isReboot
             value: n
           - name: range
@@ -338,7 +338,7 @@ values:
             value: The constraint exclusion.
       - log_destination:
           - name: default
-            value: csvlog
+            value: 'csvlog'
           - name: isReboot
             value: y
           - name: range
@@ -356,7 +356,7 @@ values:
             value: The logging collector.
       - log_filename:
           - name: default
-            value: postgresql-%u.log
+            value: 'postgresql-%u.log'
           - name: isReboot
             value: y
           - name: range
@@ -365,7 +365,7 @@ values:
             value: The log filename.
       - log_file_mode:
           - name: default
-            value: 420
+            value: '420'
           - name: isReboot
             value: y
           - name: range
@@ -374,7 +374,7 @@ values:
             value: The value is in hexadecimal. The default value is 0644(420). The value ranges from 0600(384) to 0777(511).
       - log_rotation_age:
           - name: default
-            value: 1d
+            value: '1d'
           - name: isReboot
             value: y
           - name: range
@@ -428,7 +428,7 @@ values:
             value: The log disconnections.
       - log_min_duration_statement:
           - name: default
-            value: 500
+            value: '500'
           - name: isReboot
             value: n
           - name: range
@@ -446,7 +446,7 @@ values:
             value: The log lock waits.
       - log_error_verbosity:
           - name: default
-            value: default
+            value: 'default'
           - name: isReboot
             value: n
           - name: range
@@ -455,7 +455,7 @@ values:
             value: The log error verbosity.
       - log_timezone:
           - name: default
-            value: Asia/Shanghai
+            value: 'Asia/Shanghai'
           - name: isReboot
             value: n
           - name: range
