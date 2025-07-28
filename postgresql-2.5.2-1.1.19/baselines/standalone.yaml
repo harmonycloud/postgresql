@@ -212,11 +212,11 @@ spec:
             cluster-name: "{{ .Globe.Name }}"
     resources:
       limits:
-        cpu: '"{{ .Necessary.resource.limits.cpu }}"'
-        memory: '"{{ .Necessary.resource.limits.memory }}"'
+        cpu: '"{{ .Necessary.resource.postgresql.limits.cpu }}"'
+        memory: '"{{ .Necessary.resource.postgresql.limits.memory }}"'
       requests:
-        cpu: '"{{ .Necessary.resource.requests.cpu }}"'
-        memory: '"{{ .Necessary.resource.requests.memory }}"'
+        cpu: '"{{ .Necessary.resource.postgresql.requests.cpu }}"'
+        memory: '"{{ .Necessary.resource.postgresql.requests.memory }}"'
     patroni:
       ttl: 30
       loop_wait: 10
