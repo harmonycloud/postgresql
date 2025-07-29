@@ -31,10 +31,10 @@ spec:
         fileLogging: true
         stdoutLogging: true
       exposed: true
-    - name: pre-pgsql-hostnetwork
-      parameters:
-        hostNetwork: false
-      exposed: true
+#    - name: pre-pgsql-hostnetwork
+#      parameters:
+#        hostNetwork: false
+#      exposed: true
     - name: pre-pgsql-active-active
       parameters: {}
       exposed: false
