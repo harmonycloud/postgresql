@@ -1,0 +1,473 @@
+middlewareDefinition: postgresql-standalone
+values:
+  - name: postgresql
+    path: spec.parameters.postgresql.parameters
+    parameters:
+      - tcp_keepalives_idle:
+          - name: default
+            value: '900'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-2147483647]
+          - name: describe
+            value: The tcp keepalives idle.
+      - tcp_keepalives_interval:
+          - name: default
+            value: '100'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-2147483647]
+          - name: describe
+            value: The tcp keepalives interval.
+      - tcp_keepalives_count:
+          - name: default
+            value: '0'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-2147483647]
+          - name: describe
+            value: The tcp keepalives count.
+      - huge_pages:
+          - name: default
+            value: 'off'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [off|on|try]
+          - name: describe
+            value: The huge pages.
+      - temp_buffers:
+          - name: default
+            value: '8192KB'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [800kB-8589934584kB]
+          - name: describe
+            value: The temp buffers, a multiple of 8 KB.
+      - work_mem:
+          - name: default
+            value: '4096KB'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [64kB-2147483647kB]
+          - name: describe
+            value: The work mem.
+      - log_statement:
+          - name: default
+            value: 'none'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [none|ddl|mod|all]
+          - name: describe
+            value: Sets the type of statements logged.
+      - vacuum_cost_delay:
+          - name: default
+            value: '0ms'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0ms-100ms]
+          - name: describe
+            value: The vacuum cost delay.
+      - vacuum_cost_limit:
+          - name: default
+            value: '200'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [1-10000]
+          - name: describe
+            value: The unit of parameter vacuum_cost_limit is millisecond.
+      - bgwriter_delay:
+          - name: default
+            value: '200ms'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [10ms-10s]
+          - name: describe
+            value: The bgwriter delay.
+      - bgwriter_lru_maxpages:
+          - name: default
+            value: '100'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-1073741823]
+          - name: describe
+            value: The bgwriter lru maxpages.
+      - bgwriter_lru_multiplier:
+          - name: default
+            value: '2'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-10]
+          - name: describe
+            value: The bgwriter lru multiplier.
+      - bgwriter_flush_after:
+          - name: default
+            value: '256'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-256]
+          - name: describe
+            value: The bgwriter flush after, a multiple of 8 KB(*8kB).
+      - max_worker_processes:
+          - name: default
+            value: '8'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [2-262143]
+          - name: describe
+            value: The max worker processes.
+      - old_snapshot_threshold:
+          - name: default
+            value: '-1'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [-1-60d]
+          - name: describe
+            value: The old snapshot threshold, the unit is min.
+      - backend_flush_after:
+          - name: default
+            value: '0'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-256]
+          - name: describe
+            value: The backend flush after, a multiple of 8 KB(*8kB).
+      - wal_level:
+          - name: default
+            value: 'replica'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [replica|logical]
+          - name: describe
+            value: The wal level.
+      - fsync:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The fsync.
+      - synchronous_commit:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [local|remote_write|remote_apply|on|off]
+          - name: describe
+            value: The synchronous commit.
+      - full_page_writes:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The full page writes.
+      - wal_log_hints:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: Writes full pages to WAL when first modified after a checkpoint, even for a non-critical modification.
+      - wal_compression:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: Compresses full-page writes written in WAL file.
+      - wal_writer_delay:
+          - name: default
+            value: '200ms'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [1ms-10s]
+          - name: describe
+            value: The wal writer delay.
+      - wal_writer_flush_after:
+          - name: default
+            value: '1024KB'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-17179869176kB]
+          - name: describe
+            value: The wal writer flush after, a multiple of 8 KB(*8kB).
+      - commit_delay:
+          - name: default
+            value: '0'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-100000]
+          - name: describe
+            value: The commit delay.
+      - checkpoint_timeout:
+          - name: default
+            value: '5min'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [30s-1d]
+          - name: describe
+            value: The checkpoint timeout.
+      - min_wal_size:
+          - name: default
+            value: '80MB'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [2MB-2147483647MB]
+          - name: describe
+            value: Sets the minimum size to shrink the WAL to.
+      - harmonycloud_archive_retention_time:
+          - name: default
+            value: '7d'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [1h-30d]
+          - name: describe
+            value: The harmonycloud archive retention time.This parameter takes effect after incremental backup is enabled.
+      - max_wal_senders:
+          - name: default
+            value: '10'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [3-262143]
+          - name: describe
+            value: The max wal senders.
+      - wal_sender_timeout:
+          - name: default
+            value: '1min'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0ms-2147483647ms]
+          - name: describe
+            value: The wal sender timeout.
+      - max_replication_slots:
+          - name: default
+            value: '10'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [4-262143]
+          - name: describe
+            value: The max replication slots.
+      - max_standby_archive_delay:
+          - name: default
+            value: '30s'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [-1-2147483647ms]
+          - name: describe
+            value: The max standby archive delay.
+      - max_standby_streaming_delay:
+          - name: default
+            value: '30s'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [-1-2147483647ms]
+          - name: describe
+            value: The max standby streaming delay.
+      - wal_receiver_status_interval:
+          - name: default
+            value: '10s'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-2147483s]
+          - name: describe
+            value: The wal receiver status interval.
+      - hot_standby_feedback:
+          - name: default
+            value: 'off'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The hot standby feedback.
+      - random_page_cost:
+          - name: default
+            value: '4'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0-1.79769e+308]
+          - name: describe
+            value: The random page cost.
+      - constraint_exclusion:
+          - name: default
+            value: 'partition'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [partition|on|off]
+          - name: describe
+            value: The constraint exclusion.
+      - log_destination:
+          - name: default
+            value: 'csvlog'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [stderr|csvlog|syslog]
+          - name: describe
+            value: The log destination.
+      - logging_collector:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The logging collector.
+      - log_filename:
+          - name: default
+            value: 'postgresql-%u.log'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [postgresql-%u.log]
+          - name: describe
+            value: The log filename.
+      - log_file_mode:
+          - name: default
+            value: '420'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [384-511]
+          - name: describe
+            value: The value is in hexadecimal. The default value is 0644(420). The value ranges from 0600(384) to 0777(511).
+      - log_rotation_age:
+          - name: default
+            value: '1d'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [0min-35791394min]
+          - name: describe
+            value: The log rotation age.
+      - log_rotation_size:
+          - name: default
+            value: '0'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [0kB-2097151kB]
+          - name: describe
+            value: Automatic log file rotation will occur after N kilobytes.
+      - log_truncate_on_rotation:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: y
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The log truncate on rotation.
+      - log_checkpoints:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The log checkpoints.
+      - log_connections:
+          - name: default
+            value: 'off'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The log connections.
+      - log_disconnections:
+          - name: default
+            value: 'off'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The log disconnections.
+      - log_min_duration_statement:
+          - name: default
+            value: '500'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [-1-2147483647ms]
+          - name: describe
+            value: The log min duration statement.
+      - log_lock_waits:
+          - name: default
+            value: 'on'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [on|off]
+          - name: describe
+            value: The log lock waits.
+      - log_error_verbosity:
+          - name: default
+            value: 'default'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [terse｜default｜verbose]
+          - name: describe
+            value: The log error verbosity.
+      - log_timezone:
+          - name: default
+            value: 'Asia/Shanghai'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [Etc/UTC|Asia/Shanghai]
+          - name: describe
+            value: The log timezone.
+      - log_line_prefix:
+          - name: default
+            value: '%t [%p]: [%l-1] %c %x %d %u %a %h'
+          - name: isReboot
+            value: n
+          - name: range
+            value: [the log line prefix]
+          - name: describe
+            value: The log line prefix.

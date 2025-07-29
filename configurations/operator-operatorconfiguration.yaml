@@ -1,0 +1,56 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: postgresql-operator-operatorconfiguration
+spec:
+  template: |    
+    {{- if eq .Values.configTarget "OperatorConfigurationCRD" }}
+    apiVersion: "acid.zalan.do/v1"
+    kind: OperatorConfiguration
+    metadata:
+      name: {{ .Globe.Name }}-postgresql-operator
+      namespace: {{ .Globe.Namespace }}
+      labels:
+        app.kubernetes.io/name: postgresql-operator
+        app.kubernetes.io/instance: {{ .Globe.Name }}
+    configuration:
+    {{ toYaml .Values.configGeneral | indent 2 }}
+      docker_image: "{{ .Values.image.repository }}/{{ .Values.spilo.name }}:{{ .Values.spilo.version }}"
+      users:
+    {{ toYaml .Values.configUsers | indent 4 }}
+      major_version_upgrade:
+    {{ toYaml .Values.configMajorVersionUpgrade | indent 4 }}
+      kubernetes:
+        {{- if .Values.podPriorityClassName }}
+        pod_priority_class_name: {{ .Values.podPriorityClassName }}
+        {{- end }}
+        pod_service_account_name: {{ .Globe.Name }}-postgresql-operator
+        oauth_token_secret_name: {{ .Globe.Name }}-postgresql-operator
+    {{ toYaml .Values.configKubernetes | indent 4 }}
+        {{- if .Values.podEnvironmentConfigmap }}
+        pod_environment_configmap: "{{ .Globe.Namespace }}/{{ .Values.podEnvironmentConfigmap }}"
+        {{- end }}
+      postgres_pod_resources:
+    {{ toYaml .Values.configPostgresPodResources | indent 4 }}
+      timeouts:
+    {{ toYaml .Values.configTimeouts | indent 4 }}
+      load_balancer:
+    {{ toYaml .Values.configLoadBalancer | indent 4 }}
+      aws_or_gcp:
+    {{ toYaml .Values.configAwsOrGcp | indent 4 }}
+      logical_backup:
+    {{ toYaml .Values.configLogicalBackup | indent 4 }}
+        logical_backup_docker_image: "{{ .Values.image.repository }}/{{ .Values.logical_backup.name }}:{{ .Values.logical_backup.version }}"
+      debug:
+    {{ toYaml .Values.configDebug | indent 4 }}
+      teams_api:
+    {{ toYaml .Values.configTeamsApi | indent 4 }}
+      logging_rest_api:
+    {{ toYaml .Values.configLoggingRestApi | indent 4 }}
+      connection_pooler:
+    {{ toYaml .Values.configConnectionPooler | indent 4 }}
+        connection_pooler_image: "{{ .Values.image.repository }}/{{ .Values.pgbouncer.name }}:{{ .Values.pgbouncer.version }}"
+      exporter:
+    {{ toYaml .Values.configExporter | indent 4 }}
+        exporter_image: "{{ .Values.image.repository }}/{{ .Values.exporter.name }}:{{ .Values.exporter.version }}"
+    {{- end }}

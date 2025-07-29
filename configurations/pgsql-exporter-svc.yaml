@@ -1,0 +1,32 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: postgresql-pgsql-exporter-svc
+spec:
+  template: |
+    {{- if .Values.monitor.enableExporter }}
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: {{ .Globe.Name }}-postgresql-svc-metrics
+      labels:
+        harmonycloud.cn/statefulset: {{ .Globe.Name }}-postgresql
+        app: {{ .Globe.Name }}-postgresql-exporter
+    spec:
+      type: ClusterIP
+      ports:
+        {{- if not .Values.customEnvs.EXPORTERPORT }}
+        - name: pgsql-exporter
+          port: 9187
+          protocol: TCP
+          targetPort: 9187
+        {{- else }}
+        - name: pgsql-exporter
+          port: {{ .Values.customEnvs.EXPORTERPORT }}
+          protocol: TCP
+          targetPort: {{ .Values.customEnvs.EXPORTERPORT }}
+        {{- end }}
+      selector:
+        application: spilo
+        cluster-name: {{ .Globe.Name }}
+    {{- end }}
