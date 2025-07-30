@@ -176,20 +176,20 @@ spec:
             namespace: "{{ .Globe.Namespace }}"
           }
         }
-    - name: gossipWaitForReady
-      output:
-        type: "string"
-        expose: true
-      cmd:
-        command:
-          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 10 http://{{ .Necessary.gossip.advertiseAddr }}:{{ .Necessary.gossip.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
-    - name: targetGossipWaitForReady
-      output:
-        type: "string"
-        expose: true
-      cmd:
-        command:
-          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 5 http://{{ .Necessary.gossip.target.advertiseAddr }}:{{ .Necessary.gossip.target.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+    #    - name: gossipWaitForReady
+    #      output:
+    #        type: "string"
+    #        expose: true
+    #      cmd:
+    #        command:
+    #          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 10 http://{{ .Necessary.gossip.advertiseAddr }}:{{ .Necessary.gossip.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+    #    - name: targetGossipWaitForReady
+    #      output:
+    #        type: "string"
+    #        expose: true
+    #      cmd:
+    #        command:
+    #          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 5 http://{{ .Necessary.gossip.target.advertiseAddr }}:{{ .Necessary.gossip.target.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
     - name: editPgsqlReplicator
       type: "KubectlEdit"
       cue: |
@@ -198,7 +198,7 @@ spec:
         }
         parameters: {
           spec: {
-            {{ if and (and (eq .Necessary.handleType "update") (eq .Necessary.role "slave")) (and (eq .Step.gossipWaitForReady.output "true") (eq .Step.targetGossipWaitForReady.output "true")) }}
+            {{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave")  }}
             enable: true
             {{ end }}
           }
