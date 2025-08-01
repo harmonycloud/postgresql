@@ -1,7 +1,7 @@
 middlewareDefinition: postgresql-master-slave
 values:
   - name: postgresql
-    path: spec.parameters.postgresql.parameters
+    path: spec|parameters|postgresql|parameters
     parameters:
       - tcp_keepalives_idle:
           - name: default
