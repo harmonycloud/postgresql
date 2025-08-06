@@ -22,6 +22,10 @@ spec:
         cpu: "100m"
         memory: "250Mi"
   preActions:
+    - name: pre-postgresql-operator-alertrule-labels
+      parameters:
+        labels: {}
+      exposed: false
     - name: pre-pgsql-operator-affinity
       parameters:
         podAntiAffinityTopologKey: "kubernetes.io/hostname"

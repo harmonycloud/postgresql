@@ -29,6 +29,9 @@ spec:
             severity: warning
             project: zeus
             subject: operator
+            {{- with .Values.labels }}
+            {{ toYaml . }}
+            {{- end }}
         - alert: postgresqlOperatorMemoryUsageHigh
           annotations:
             message: 'The memory usage of PostgreSQL Operator has exceeded 90%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, Pod: {{`{{ $labels.pod }}`}})'
@@ -38,6 +41,9 @@ spec:
             severity: warning
             project: zeus
             subject: operator
+            {{- with .Values.labels }}
+            {{ toYaml . }}
+            {{- end }}
         - alert: postgresqlOperatorInstanceNotRunning
           annotations:
             message: "PostgreSQL operator instances stopped working.(Namespace: {{ .Globe.Namespace }}, Pod: {{`{{ $labels.pod }}`}})"
@@ -48,6 +54,9 @@ spec:
             severity: warning
             project: zeus
             subject: operator
+            {{- with .Values.labels }}
+            {{ toYaml . }}
+            {{- end }}
         - alert: multiplePostgresqlOperatorInstanceNotRunning
           annotations:
             message: "Multiple PostgreSQL operator instances stopped running.(Namespace: {{ .Globe.Namespace }}, Pod: {{`{{ $labels.pod }}`}})"
@@ -57,3 +66,6 @@ spec:
             severity: critical
             project: zeus
             subject: operator
+            {{- with .Values.labels }}
+            {{ toYaml . }}
+            {{- end }}

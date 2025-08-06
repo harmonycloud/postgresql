@@ -1,10 +1,10 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareBaseline
 metadata:
-  name: postgresql-master-slave
+  name: postgresql-standalone
   annotations:
-    baselineName: "主从版"
-    description: "主从版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+    baselineName: "标准版"
+    description: "标准版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
 spec:
   operatorBaseline:
     name: postgresql-operator-standard
@@ -19,13 +19,16 @@ spec:
         requests:
           cpu: ""
           memory: ""
-        replicas: "1"
         volume:
           size: ""
           storageClass: ""
-    password: "Hc@Cloud01"
     version: "14.7"
+    password: "Hc@Cloud01"
   preActions:
+    - name: pre-postgresql-alertrule-labels
+      parameters:
+        labels: {}
+      exposed: false
     - name: pre-pgsql-logging
       parameters:
         fileLogging: true
@@ -36,17 +39,17 @@ spec:
 #        hostNetwork: false
 #      exposed: true
     - name: pre-pgsql-active-active
-      parameters: {}
+      parameters:
       exposed: false
     - name: pre-pgsql-affinity
       parameters:
         podAntiAffinityTopologKey: "kubernetes.io/hostname"
         podAntiAffinity: "soft"
-        nodeAffinity: {}
+        nodeAffinity: { }
       exposed: true
     - name: pre-pgsql-tolerations
       parameters:
-        tolerations: []
+        tolerations: [ ]
       exposed: true
   parameters:
     archiveCommandMsg: "(test ! -d {{`{{`}}archive_path{{`}}`}} && mkdir -p {{`{{`}}archive_path{{`}}`}}/archive_status ; find {{`{{`}}archive_path{{`}}`}} -type f {{`{{`}}archive_retention_time{{`}}`}} -exec rm -f {} \\;;cp %p {{`{{`}}archive_path{{`}}`}}/%f)"
@@ -58,9 +61,9 @@ spec:
     volume:
       size: "{{ .Necessary.resource.postgresql.volume.size }}"
       storageClass: "{{ .Necessary.resource.postgresql.volume.storageClass }}"
-    numberOfInstances: "{{ .Necessary.resource.postgresql.replicas }}"
+    numberOfInstances: 1
     users:
-      healthcheck: []
+      healthcheck: [ ]
     userPasswords:
       postgres: "{{ .Necessary.password }}"
       standby: "{{ .Necessary.password }}"
@@ -93,7 +96,7 @@ spec:
         hot_standby_feedback: "off"
         huge_pages: "off"
         idle_in_transaction_session_timeout: "600000"
-        listen_addresses: "*"
+        listen_addresses: '*'
         log_autovacuum_min_duration: "0"
         log_checkpoints: "on"
         log_connections: "off"
@@ -102,7 +105,7 @@ spec:
         log_error_verbosity: default
         log_file_mode: "420"
         log_filename: postgresql-%u.log
-        log_line_prefix: "%t [%p]: [%l-1] %c %x %d %u %a %h"
+        log_line_prefix: '%t [%p]: [%l-1] %c %x %d %u %a %h'
         log_lock_waits: "on"
         log_min_duration_statement: "500"
         log_rotation_age: 1d
@@ -133,7 +136,7 @@ spec:
         pgaudit.role: ""
         random_page_cost: "4"
         restart_after_crash: "on"
-        shared_preload_libraries: "bg_mon,pg_stat_statements,pgextwlist,pg_auth_mon,set_user,pgaudit,timescaledb,pg_cron,pg_stat_kcache"
+        shared_preload_libraries: 'bg_mon,pg_stat_statements,pgextwlist,pg_auth_mon,set_user,pgaudit,timescaledb,pg_cron,pg_stat_kcache'
         synchronous_commit: "on"
         tcp_keepalives_count: "0"
         tcp_keepalives_idle: "900"
@@ -155,6 +158,7 @@ spec:
         wal_writer_flush_after: 1MB
         work_mem: 4MB
 
+
         autovacuum_work_mem: 128MB
         autovacuum_max_workers: "3"
 
@@ -164,15 +168,20 @@ spec:
 
         max_parallel_workers_per_gather: "2"
 
+
         max_wal_size: "2048"
+
 
         max_parallel_maintenance_workers: "2"
 
         max_parallel_workers: "2"
 
+
         shared_buffers: "512MB"
 
+
         wal_buffers: "2048"
+
 
         max_connections: "192"
         archive_mode: "on"
@@ -253,7 +262,7 @@ spec:
           PATH: "/usr/lib/postgresql/$(PGVERSION)/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
     - name: postgresql-postgres-sc
-      values: {}
+      values: { }
     - name: postgresql-exporter-queries
       values:
         monitor:
@@ -269,4 +278,4 @@ spec:
       values:
         enableReplicaConnectionPooler: false
     - name: postgresql-alertrule
-      values: {}
+      values: { }

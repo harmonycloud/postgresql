@@ -28,6 +28,9 @@ spec:
             severity: warning
             project: zeus
             subject: middleware
+            {{- with .Values.labels }}
+            {{ toYaml . }}
+            {{- end }}
       - name: postgresql-alerts
         rules:
           - alert: PostgresqlDown
@@ -37,6 +40,9 @@ spec:
               severity: critical
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               alertLevel: critical
               product: harmonycloud
@@ -48,6 +54,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               alertLevel: warning
               product: harmonycloud
@@ -59,6 +68,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               alertLevel: warning
               product: harmonycloud
@@ -70,6 +82,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               alertLevel: warning
               product: harmonycloud
@@ -81,6 +96,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               alertLevel: warning
               product: harmonycloud
@@ -92,6 +110,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               alertLevel: warning
               product: harmonycloud
@@ -103,6 +124,9 @@ spec:
               severity: critical
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               alertLevel: critical
               product: harmonycloud
@@ -116,6 +140,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
           - alert: PostgresqlRSSMemoryUsageHigh80
             annotations:
               message: 'The rss memory usage of PostgreSQL has exceeded 80%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
@@ -125,6 +152,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
           - alert: PostgresqlCpuUsageHigh
             annotations:
               message: 'The cpu usage of PostgreSQL has exceeded 90%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
@@ -134,6 +164,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
       - name: Pgbouncer
         rules:
           - alert: PgbouncerExporterDown
@@ -145,6 +178,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
           - alert: PgbouncerDown
             expr: pgbouncer_up{service='{{ .Globe.Name }}-pgbouncer'} == 0
             for: 5m
@@ -152,6 +188,9 @@ spec:
               severity: critical
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               message: "Pgbouncer instance is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
           - alert: PgbouncerWorkingSetMemoryUsageHigh95
@@ -163,6 +202,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
           - alert: PgbouncerRSSMemoryUsageHigh80
             annotations:
               message: 'The rss memory usage of Pgbouncer has exceeded 80%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
@@ -172,6 +214,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
           - alert: PgbouncerCpuUsageHigh
             annotations:
               message: 'The cpu usage of Pgbouncer has exceeded 90%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
@@ -181,6 +226,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
           - alert: PgbouncerConnectionsHigh80
             expr: sum by (service,database,pod) (pgbouncer_databases_current_connections{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) / sum by (service,database,pod) (pgbouncer_databases_pool_size{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) * 100 > 80
             for: 5m
@@ -188,6 +236,9 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               message: 'Pgbouncer instance has too many connections, exceeding 80% of the Pool Size. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'
           - alert: PgbouncerConnectionsHigh100
@@ -197,5 +248,8 @@ spec:
               severity: warning
               project: zeus
               subject: middleware
+              {{- with .Values.labels }}
+              {{ toYaml . }}
+              {{- end }}
             annotations:
               message: 'Pgbouncer instance has too many connections (> 100%), exceeding 100% of the Pool Size, and has started using the Reserve Pool. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'
