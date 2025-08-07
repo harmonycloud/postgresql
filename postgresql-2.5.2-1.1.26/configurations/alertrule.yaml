@@ -29,7 +29,7 @@ spec:
             project: zeus
             subject: middleware
             {{- with .Values.labels }}
-            {{ toYaml . }}
+            {{- toYaml . | nindent 8 }}
             {{- end }}
       - name: postgresql-alerts
         rules:
@@ -41,7 +41,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               alertLevel: critical
@@ -55,7 +55,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               alertLevel: warning
@@ -69,7 +69,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               alertLevel: warning
@@ -83,7 +83,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               alertLevel: warning
@@ -97,7 +97,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               alertLevel: warning
@@ -111,7 +111,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               alertLevel: warning
@@ -125,7 +125,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               alertLevel: critical
@@ -141,7 +141,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
           - alert: PostgresqlRSSMemoryUsageHigh80
             annotations:
@@ -153,7 +153,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
           - alert: PostgresqlCpuUsageHigh
             annotations:
@@ -165,7 +165,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
       - name: Pgbouncer
         rules:
@@ -179,7 +179,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
           - alert: PgbouncerDown
             expr: pgbouncer_up{service='{{ .Globe.Name }}-pgbouncer'} == 0
@@ -189,7 +189,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               message: "Pgbouncer instance is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
@@ -203,7 +203,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
           - alert: PgbouncerRSSMemoryUsageHigh80
             annotations:
@@ -215,7 +215,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
           - alert: PgbouncerCpuUsageHigh
             annotations:
@@ -227,7 +227,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
           - alert: PgbouncerConnectionsHigh80
             expr: sum by (service,database,pod) (pgbouncer_databases_current_connections{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) / sum by (service,database,pod) (pgbouncer_databases_pool_size{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) * 100 > 80
@@ -237,7 +237,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               message: 'Pgbouncer instance has too many connections, exceeding 80% of the Pool Size. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'
@@ -249,7 +249,7 @@ spec:
               project: zeus
               subject: middleware
               {{- with .Values.labels }}
-              {{ toYaml . }}
+              {{- toYaml . | nindent 8 }}
               {{- end }}
             annotations:
               message: 'Pgbouncer instance has too many connections (> 100%), exceeding 100% of the Pool Size, and has started using the Reserve Pool. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'

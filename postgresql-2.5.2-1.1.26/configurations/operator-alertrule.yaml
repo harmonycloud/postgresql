@@ -30,7 +30,7 @@ spec:
             project: zeus
             subject: operator
             {{- with .Values.labels }}
-            {{ toYaml . }}
+            {{- toYaml . | nindent 8 }}
             {{- end }}
         - alert: postgresqlOperatorMemoryUsageHigh
           annotations:
@@ -42,7 +42,7 @@ spec:
             project: zeus
             subject: operator
             {{- with .Values.labels }}
-            {{ toYaml . }}
+            {{- toYaml . | nindent 8 }}
             {{- end }}
         - alert: postgresqlOperatorInstanceNotRunning
           annotations:
@@ -55,7 +55,7 @@ spec:
             project: zeus
             subject: operator
             {{- with .Values.labels }}
-            {{ toYaml . }}
+            {{- toYaml . | nindent 8 }}
             {{- end }}
         - alert: multiplePostgresqlOperatorInstanceNotRunning
           annotations:
@@ -67,5 +67,5 @@ spec:
             project: zeus
             subject: operator
             {{- with .Values.labels }}
-            {{ toYaml . }}
+            {{- toYaml . | nindent 8 }}
             {{- end }}
