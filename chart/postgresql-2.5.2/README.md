@@ -1,1 +1,0 @@
-[Harmonycloud PostgreSQL 快速入门](https://zeusharmonycloud.yuque.com/docs/share/84b52482-2a41-4597-a976-22b6b32acf88?#)

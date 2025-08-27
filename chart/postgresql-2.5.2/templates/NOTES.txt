@@ -1,3 +1,0 @@
-在PostgreSQL Pod 内使用psql命令行连接
-kubectl  exec -it <Pod 名称> bash -n <分区名称>
-psql -U postgres
