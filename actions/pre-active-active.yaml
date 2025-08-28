@@ -41,9 +41,9 @@ spec:
                 }
               }
               {{- if eq .Step.isActiveActive.output "true" }}
-              archiveCommandMsg: {{ "if [ $(cat /home/postgres/postgres.yml | grep '{{pg_name}}-' | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{archive_path}} && mkdir -p {{archive_path}}/archive_status ; find {{archive_path}} -type f {{archive_retention_time}} -exec rm -f {} \\;;cp %p {{archive_path}}/%f);else /bin/true; fi" }}
+              archiveCommandMsg: '{{ "if [ $(cat /home/postgres/postgres.yml | grep '{{pg_name}}-' | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{archive_path}} && mkdir -p {{archive_path}}/archive_status ; find {{archive_path}} -type f {{archive_retention_time}} -exec rm -f {} \\\\;;cp %p {{archive_path}}/%f);else /bin/true; fi" }}'
               {{- else }}
-              archiveCommandMsg: {{ "(test ! -d {{archive_path}} && mkdir -p {{archive_path}}/archive_status ; find {{archive_path}} -type f {{archive_retention_time}} -exec rm -f {} \\;;cp %p {{archive_path}}/%f)" }}
+              archiveCommandMsg: '{{ "(test ! -d {{archive_path}} && mkdir -p {{archive_path}}/archive_status ; find {{archive_path}} -type f {{archive_retention_time}} -exec rm -f {} \\\\;;cp %p {{archive_path}}/%f)" }}'
               {{- end }}
             }
             {{- if eq .Step.isActiveActive.output "true" }}
