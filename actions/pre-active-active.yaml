@@ -16,7 +16,7 @@ spec:
           - "kubectl"
           - "get"
           - "ns"
-          - "{{ .Necessary.namespace }}"
+          - "{{ .Globe.Namespace }}"
           - "-o"
           - "jsonpath='{.metadata.labels}'"
           - "|"

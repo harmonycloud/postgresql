@@ -6,8 +6,6 @@ spec:
   baselineType: "NormalAction"
   actionType: "restart"
   necessary:
-    namespace: "string"
-    middlewareName: "string"
   steps:
     - name: restart
       cmd:
@@ -17,7 +15,7 @@ spec:
           - "postgresql"
           - "{{ .Globe.MiddlewareName }}"
           - "-n"
-          - "{{ .Necessary.namespace }}"
+          - "{{ .Globe.Namespace }}"
           - "--type=merge"
           - "-p"
           - '''{"metadata":{"annotations":{"middleware.maintenance.lock":"graceful-restart","middleware.maintenance.step":"0"}}}'''

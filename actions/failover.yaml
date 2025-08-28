@@ -6,8 +6,6 @@ spec:
   baselineType: "OpsAction"
   actionType: "failover"
   necessary:
-    namespace: "string"
-    middlewareName: "string"
   steps:
     - name: getPatroniPodName
       output:
@@ -19,7 +17,7 @@ spec:
           - "get"
           - "mid"
           - "-n"
-          - "{{ .Necessary.namespace }}"
+          - "{{ .Globe.Namespace }}"
           - "{{ .Globe.MiddlewareName }}"
           - "-o"
           - "jsonpath={.status.customResources.include.pods[?(@.type==\"sync_slave\")].name}"
@@ -33,7 +31,7 @@ spec:
           - "get"
           - "svc"
           - "-n"
-          - "{{ .Necessary.namespace }}"
+          - "{{ .Globe.Namespace }}"
           - "{{ .Globe.MiddlewareName }}-patroni"
           - "-o"
           - "jsonpath={.spec.ports[?(@.name==\"patroni\")].port}"
@@ -44,7 +42,7 @@ spec:
           - "exec"
           - "{{ .Step.getPatroniPodName.output }}"
           - "-n"
-          - "{{ .Necessary.namespace }}"
+          - "{{ .Globe.Namespace }}"
           - "-c"
           - "postgres"
           - "--insecure-skip-tls-verify=true"
