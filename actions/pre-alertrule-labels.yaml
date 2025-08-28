@@ -20,8 +20,10 @@ spec:
               {
                 name: "postgresql-alertrule"
                 values: {
+                  {{- if .Necessary.labels }}
                   {{- with .Necessary.labels }}
                   labels: {{ toCue . }}
+                  {{- end }}
                   {{- end }}
                 }
               },
