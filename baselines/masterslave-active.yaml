@@ -34,17 +34,10 @@ spec:
         fileLogging: true
         stdoutLogging: true
       exposed: true
-#    - name: pre-pgsql-hostnetwork
-#      parameters:
-#        hostNetwork: false
-#      exposed: true
-    - name: pre-pgsql-active-active
-      parameters: {}
-      exposed: false
     - name: pre-pgsql-affinity
       parameters:
         podAntiAffinityTopologKey: "kubernetes.io/hostname"
-        podAntiAffinity: "soft"
+        podAntiAffinity: "hard"
         nodeAffinity: {}
       exposed: true
     - name: pre-pgsql-tolerations
@@ -52,7 +45,7 @@ spec:
         tolerations: []
       exposed: true
   parameters:
-    archiveCommandMsg: "(test ! -d {{`{{`}}archive_path{{`}}`}} && mkdir -p {{`{{`}}archive_path{{`}}`}}/archive_status ; find {{`{{`}}archive_path{{`}}`}} -type f {{`{{`}}archive_retention_time{{`}}`}} -exec rm -f {} \\;;cp %p {{`{{`}}archive_path{{`}}`}}/%f)"
+    archiveCommandMsg: '{{ "if [ $(cat /home/postgres/postgres.yml | grep "{{pg_name}}-" | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{archive_path}} && mkdir -p {{archive_path}}/archive_status ; find {{archive_path}} -type f {{archive_retention_time}} -exec rm -f {} \\\\;;cp %p {{archive_path}}/%f);else /bin/true; fi" }}'
     dockerImage: "{{ .Necessary.repository }}/spilo:v1.3.0"
     exporterImage: "{{ .Necessary.repository }}/postgres-exporter:v0.10.1"
     imagePullPolicy: IfNotPresent
@@ -178,7 +171,7 @@ spec:
         wal_buffers: "2048"
 
         max_connections: "192"
-        archive_mode: "on"
+        archive_mode: "always"
     enableLogicalBackup: false
     logicalBackupSchedule: "*/10 * * * *"
     enableConnectionPooler: false
