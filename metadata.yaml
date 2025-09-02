@@ -16,4 +16,4 @@ app:
 owner: harmonycloud # 供应商
 type: db # 类型
 chartType: PostgreSQL
-description: CloudDB PostgreSQL数据库 # 描述
+description: PostgreSQL数据库 # 描述
