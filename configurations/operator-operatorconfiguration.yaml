@@ -24,7 +24,7 @@ spec:
         {{- if .Values.podPriorityClassName }}
         pod_priority_class_name: {{ .Values.podPriorityClassName }}
         {{- end }}
-        pod_service_account_name: {{ .Globe.Name }}-postgresql-operator
+        pod_service_account_name: {{ .Globe.Name }}-postgresql-operator-pod
         oauth_token_secret_name: {{ .Globe.Name }}-postgresql-operator
     {{ toYaml .Values.configKubernetes | indent 4 }}
         {{- if .Values.podEnvironmentConfigmap }}
