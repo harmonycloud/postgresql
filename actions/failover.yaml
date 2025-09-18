@@ -5,6 +5,9 @@ metadata:
 spec:
   baselineType: "OpsAction"
   actionType: "failover"
+  supportedBaselines:
+    - "postgresql-master-slave"
+    - "postgresql-master-slave-active"
   necessary:
   steps:
     - name: getPatroniPodName
