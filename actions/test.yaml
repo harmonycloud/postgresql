@@ -2,7 +2,7 @@ apiVersion: middleware.cn/v1
 kind: MiddlewareActionBaseline
 metadata:
   annotations:
-    alias: "action测试""
+    alias: "action测试"
   name: pgsql-test
 spec:
   baselineType: "OpsAction"
