@@ -9,7 +9,7 @@ spec:
     key1: '{"type":"enum","label":"枚举测试1","required":true,"options":"opt1,opt2","visible":true,"placeholder":"请选择枚举"}'
     key2: '{"type":"string","label":"枚举测试2","required":true,"visible":false,"placeholder":"请选择枚举"}'
     key3:
-      key4: "string"
+      key4: '{"type":"string","label":"string测试1","required":true,"default":"ceshi","visible":true,"placeholder":"请输入字符串，默认ceshiceshi"}'
     key5: '{"type":"int","label":"int测试1","required":true,"default":1,"visible":true,"placeholder":"请输入数字，默认1"}'
     key6: '{"type":"boolean","label":"boolean测试1","required":true,"default":true,"visible":true,"placeholder":"请选择bool，默认true"}'
     key7: '{"type":"password","label":"password测试1","required":true,"visible":true,"placeholder":"请输入密码"}'
