@@ -3,7 +3,7 @@ kind: MiddlewareActionBaseline
 metadata:
   name: pgsql-disaster
 spec:
-  baselineType: "OpsAction"
+  baselineType: "NormalAction"
   actionType: "gossipDisaster"
   necessary:
     handleType: ""
