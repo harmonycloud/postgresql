@@ -14,16 +14,16 @@ spec:
     resource:
       postgresql:
         limits:
-          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1"}'
-          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4"}'
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1","pattern":"^[1-9]\\d*(\\.\\d)?$"}'
+          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4","pattern":"^[1-9]\\d*(\\.\\d)?$"}'
         requests:
-          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1"}'
-          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4"}'
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1","pattern":"^[1-9]\\d*(\\.\\d)?$"}'
+          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4","pattern":"^[1-9]\\d*(\\.\\d)?$"}'
         replicas: '{"type":"int","label":"实例数","required":true,"description":"节点数量，节点数范围2至5","default":2,"pattern":"^[2-5]$","placeholder":"请输入实例数"}'
         volume:
-          size: '{"type":"int","label":"存储大小","required":true,"description":"请输入存储大小","pattern":"^[1-9]\\d*$","placeholder":"请输入存储大小"}'
+          size: '{"type":"int","label":"存储大小","required":true,"description":"请输入存储大小","pattern":"^[1-9]\\d*(\\.\\d)?$","placeholder":"请输入存储大小"}'
           storageClass: '{"type":"storageClass","label":"存储类","required":true,"description":"请选择存储","placeholder":"请选择存储"}'
-    password: '{"type":"password","label":"管理员账号密码","required":true,"description":"管理员的初始密码","placeholder":"输入管理员账户密码","default":"Hc@Cloud01"}'
+    password: '{"type":"password","label":"管理员账号密码","required":true,"description":"管理员的初始密码","placeholder":"输入管理员账户密码","default":"Hc@Cloud01","pattern":"^[^!&|;$\\\\'"><*?`(){}@#]*$"}'
     version: '{"type":"version","label":"版本","required":true,"default":"14.7"}'
   preActions:
     - name: pre-postgresql-alertrule-labels
