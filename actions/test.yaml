@@ -15,4 +15,4 @@ spec:
     key5: '{"type":"int","label":"int测试1","required":true,"default":1,"visible":true,"placeholder":"请输入数字，默认1"}'
     key6: '{"type":"boolean","label":"boolean测试1","required":true,"default":true,"visible":true,"placeholder":"请选择bool，默认true"}'
     key7: '{"type":"password","label":"password测试1","required":true,"visible":true,"placeholder":"请输入密码"}'
-  steps: {}
+  steps: []
