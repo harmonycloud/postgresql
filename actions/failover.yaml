@@ -25,7 +25,7 @@ spec:
           - "{{ .Globe.Namespace }}"
           - "{{ .Globe.MiddlewareName }}"
           - "-o"
-          - "jsonpath={.status.customResources.include.pods[?(@.type==\"sync_slave\")].name}"
+          - "jsonpath='{.status.customResources.include.pods[?(@.type==\"sync_slave\")].name}'"
     - name: getPatroniService
       output:
         type: "string"
@@ -39,7 +39,7 @@ spec:
           - "{{ .Globe.Namespace }}"
           - "{{ .Globe.MiddlewareName }}-patroni"
           - "-o"
-          - "jsonpath={.spec.ports[?(@.name==\"patroni\")].port}"
+          - "jsonpath='{.spec.ports[?(@.name==\"patroni\")].port}'"
     - name: failover
       cmd:
         command:
@@ -54,4 +54,4 @@ spec:
           - "--"
           - "bash"
           - "-c"
-          - "curl -s -X POST -w '\n%{http_code}\n' http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\"candidate\": \"{{ .Step.getPatroniPodName.output }}\"}'"
+          - "\"curl -s -X POST -w '\n%{http_code}\n' http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\\\"candidate\\\": \\\"{{ .Step.getPatroniPodName.output }}\\\"}'\""
