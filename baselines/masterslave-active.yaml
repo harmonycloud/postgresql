@@ -67,7 +67,7 @@ spec:
     users:
       healthcheck: []
     userPasswords:
-      postgres: "{{ .Necessary.password }}"
+      postgres: '"{{ .Necessary.password }}"'
       standby: "Hc@Cloud01"
       healthcheck: healthcheck@Cloud01
     postgresql:
