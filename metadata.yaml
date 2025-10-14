@@ -1,5 +1,5 @@
 name: PostgreSQL # 中间件类型
-version: 2.5.2-1.3.0 # 包版本
+version: 2.5.2-1.4.0 # 包版本
 app:
   version: # 中间件支持版本
     - "16.1"
@@ -17,3 +17,7 @@ owner: harmonycloud # 供应商
 type: db # 类型
 chartType: PostgreSQL
 description: PostgreSQL 数据库 # 描述
+changes: |
+  2.5.2-1.4.0
+    2025.10.14: 修改双活模式命名
+                支持审计日志

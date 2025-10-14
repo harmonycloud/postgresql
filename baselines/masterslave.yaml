@@ -44,6 +44,8 @@ spec:
       parameters:
         fileLogging: true
         stdoutLogging: true
+        auditLogging: false
+        slowQueryLogging: false
       exposed: true
 #    - name: pre-pgsql-hostnetwork
 #      parameters:
