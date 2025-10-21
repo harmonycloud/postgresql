@@ -34,6 +34,12 @@ spec:
        }
     version: '{"type":"version","label":"版本","required":true,"default":"14.7"}'
   preActions:
+    - name: pre-pgsql-heimdallr-hdpool
+      parameters:
+        networkCardList: [ ]
+        annotations: { }
+      fixed: false
+      exposed: true
     - name: pre-postgresql-alertrule-labels
       parameters:
         labels: {}
