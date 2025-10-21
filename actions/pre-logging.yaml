@@ -20,11 +20,11 @@ spec:
           spec: {
             parameters: {
               customEnvs: {
-                {{- if .Necessary.fileLogging }}
+                {{- if .Necessary.stdoutLogging }}
                   aliyun_logs_middlewarestdout: "stdout"
                   aliyun_logs_middlewarestdout_tags: "middleware_name={{ .Globe.Name }}"
                 {{ end }}             
-                {{- if .Necessary.stdoutLogging }}
+                {{- if .Necessary.fileLogging }}
                   aliyun_logs_middlewarelogstash: "/home/postgres/pgdata/pgroot/pg_log/*.csv"
                   aliyun_logs_middlewarelogstash_format: "csv"
                   aliyun_logs_middlewarelogstash_tags: "middleware_name={{ .Globe.Name }}"
