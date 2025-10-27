@@ -34,13 +34,13 @@ spec:
                   aliyun_logs_postgresqlaudit_format: "csv"
                   aliyun_logs_postgresqlaudit_tags: "middleware_name={{ .Globe.Name }}"
                 {{- end }}
-              },
+              }
               postgresql: {
                 parameters: {
                   {{- if .Necessary.auditLogging }}
-                  pgaudit.log: "WRITE,DDL"
+                  "pgaudit.log": "WRITE,DDL"
                   {{- else }}
-                  pgaudit.log: "NONE"
+                  "pgaudit.log": "NONE"
                   {{- end }}
                 }
               }
