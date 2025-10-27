@@ -19,7 +19,9 @@ spec:
           spec: {
             parameters: {
               {{- if .Necessary.annotation }}
-                podAnnotations: {{ toCue .Necessary.annotations }}
+                {{- with .Necessary.annotations }}
+                podAnnotations: {{ toCue . }}
+                {{- end }}
               {{- end }}
             }
           }
