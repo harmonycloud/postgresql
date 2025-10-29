@@ -53,13 +53,6 @@ spec:
         auditLogging: false
         slowQueryLogging: false
       exposed: true
-#    - name: pre-pgsql-hostnetwork
-#      parameters:
-#        hostNetwork: false
-#      exposed: true
-    - name: pre-pgsql-active-active
-      parameters: {}
-      exposed: false
     - name: pre-pgsql-affinity
       parameters:
         podAntiAffinityTopologKey: "kubernetes.io/hostname"
