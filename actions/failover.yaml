@@ -114,7 +114,7 @@ spec:
       cmd:
         command:
           - |
-            {{- if eq and (eq .Step.getMasterStatus.output "True") (eq .Step.getSyncSlaveStatus.output "True") }}
+            {{- if and (eq .Step.getMasterStatus.output "True") (eq .Step.getSyncSlaveStatus.output "True") }}
             kubectl exec {{ .Step.getMasterName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/switchover -d '{\\\"leader\\\": \\\"{{ .Step.getMasterName.output }}\\\",\\\"candidate\\\": \\\"{{ .Step.getSyncSlaveName.output }}\\\"}'\"
             {{- else if eq .Step.getSyncSlaveStatus.output "True"}}
             kubectl exec {{ .Step.getMasterName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\\\"candidate\\\": \\\"{{ .Step.getSyncSlaveName.output }}\\\"}'\"
