@@ -115,9 +115,9 @@ spec:
         command:
           - |
             {{- if and (eq .Step.getMasterStatus.output "True") (eq .Step.getSyncSlaveStatus.output "True") }}
-            kubectl exec {{ .Step.getMasterName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/switchover -d '{\\\"leader\\\": \\\"{{ .Step.getMasterName.output }}\\\",\\\"candidate\\\": \\\"{{ .Step.getSyncSlaveName.output }}\\\"}'\"
+            kubectl exec {{ .Step.getSyncSlaveName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/switchover -d '{\\\"leader\\\": \\\"{{ .Step.getMasterName.output }}\\\",\\\"candidate\\\": \\\"{{ .Step.getSyncSlaveName.output }}\\\"}'\"
             {{- else if eq .Step.getSyncSlaveStatus.output "True"}}
-            kubectl exec {{ .Step.getMasterName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\\\"candidate\\\": \\\"{{ .Step.getSyncSlaveName.output }}\\\"}'\"
+            kubectl exec {{ .Step.getSyncSlaveName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\\\"candidate\\\": \\\"{{ .Step.getSyncSlaveName.output }}\\\"}'\"
             {{- else }}
             {{- $slaveNames := split .Step.getSlaveName.output " " }}
             {{- $slaveStatuses := split .Step.getSlaveStatus.output " " }}
@@ -128,6 +128,6 @@ spec:
               {{- end }}
             {{- end }}
             {{- if ne $availableSlave "" }}
-            kubectl exec {{ .Step.getMasterName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\\\"candidate\\\": \\\"{{ $availableSlave }}\\\"}'\"
+            kubectl exec {{ $availableSlave }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c \"curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\\\"candidate\\\": \\\"{{ $availableSlave }}\\\"}'\"
             {{- end }}
             {{- end }}
