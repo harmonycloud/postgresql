@@ -123,8 +123,10 @@ spec:
             {{- $slaveStatuses := split .Step.getSlaveStatus.output " " }}
             {{- $availableSlave := "" }}
             {{- range $index, $status := $slaveStatuses }}
+              {{- /* printf "Debug - Index: %d, Status: %s" $index $status */ }}
               {{- if eq $status "True" }}
                 {{- $availableSlave = index $slaveNames $index }}
+                {{- /* printf "Debug - $availableSlave: %s, Status: %s" $availableSlave $status */ }}
               {{- end }}
             {{- end }}
             {{- if ne $availableSlave "" }}
