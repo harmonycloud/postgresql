@@ -119,14 +119,12 @@ spec:
             {{- else if eq .Step.getSyncSlaveStatus.output "True"}}
             kubectl exec {{ .Step.getSyncSlaveName.output }} -n {{ .Globe.Namespace }} -c postgres --insecure-skip-tls-verify=true -- bash -c "curl -s -X POST http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniService.output }}/failover -d '{\"candidate\": \"{{ .Step.getSyncSlaveName.output }}\"}'"
             {{- else }}
-            {{- $slaveNames := split .Step.getSlaveName.output " " }}
-            {{- $slaveStatuses := split .Step.getSlaveStatus.output " " }}
+            {{- $slaveNames := splitList " " .Step.getSlaveName.output }}
+            {{- $slaveStatuses := splitList " " .Step.getSlaveStatus.output }}
             {{- $availableSlave := "" }}
             {{- range $index, $status := $slaveStatuses }}
-              {{- /* printf "Debug - Index: %d, Status: %s" $index $status */ }}
               {{- if eq $status "True" }}
                 {{- $availableSlave = index $slaveNames $index }}
-                {{- /* printf "Debug - $availableSlave: %s, Status: %s" $availableSlave $status */ }}
               {{- end }}
             {{- end }}
             {{- if ne $availableSlave "" }}
