@@ -1,0 +1,18 @@
+baselineName:
+  - enName: "Master-Slave"
+    cnName: "主从版"
+  - enName: "Master-Slave-Active"
+    cnName: "主从版-双活"
+description:
+  - enName: "The master-slave version baseline includes core functions and necessary dependencies, suitable for rapid deployment and basic application scenarios. It is stable, reliable, and easy to extend and maintain"
+    cnName: "主从版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+  - enName: "Please enter a custom quota, with the unit being Core"
+    cnName: "请输入自定义配额,单位为Core"
+placeholder:
+  - enName: "Please enter a custom quota, with the unit being Gi"
+    cnName: "请输入自定义配额,单位为Gi"
+label:
+  - enName: "Administrator account and password"
+    cnName: "管理员账号密码"
+  - enName: "deployment"
+    cnName: "无状态部署"
