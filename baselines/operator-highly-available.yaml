@@ -3,8 +3,8 @@ kind: MiddlewareOperatorBaseline
 metadata:
   name: postgresql-operator-highly-available
   annotations:
-    baselineName: "高可用版"
-    description: "高可用版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+    baselineName: "HighAvailability"
+    description: "The high-availability baseline contains core functions and necessary dependencies, suitable for rapid deployment and basic application scenarios, stable and reliable, easy to scale and maintain."
 spec:
   gvks:
     - name: v1
@@ -14,13 +14,6 @@ spec:
   globe:
     repository: "10.10.101.172:443"
     project: "middleware"
-    # resource:
-    #   limits:
-    #     cpu: "500m"
-    #     memory: "500Mi"
-    #   requests:
-    #     cpu: "100m"
-    #     memory: "250Mi"
   preActions:
     - name: pre-postgresql-operator-alertrule-labels
       parameters:

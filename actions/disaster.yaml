@@ -3,7 +3,7 @@ kind: MiddlewareActionBaseline
 metadata:
   name: pgsql-disaster
   annotations:
-    alias: "灾备服务"
+    alias: "DisasterRecoveryMiddleware"
 spec:
   baselineType: "NormalAction"
   actionType: "gossipDisaster"

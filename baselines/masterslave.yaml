@@ -3,8 +3,8 @@ kind: MiddlewareBaseline
 metadata:
   name: postgresql-master-slave
   annotations:
-    baselineName: "主从版"
-    description: "主从版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+    baselineName: "MasterSlave"
+    description: "The master-slave baseline contains core functions and necessary dependencies, suitable for rapid deployment and basic application scenarios, stable and reliable, easy to expand and maintain."
 spec:
   operatorBaseline:
     name: postgresql-operator-standard
@@ -14,27 +14,26 @@ spec:
     resource:
       postgresql:
         limits:
-          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
-          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"Please enter a custom quota, the unit is `Core`","placeholder":"Please enter a custom quota, the unit is `Core`","default":"1","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
+          memory: '{"type":"string","label":"Memory","required":true,"description":"Please enter a custom quota, the unit is `Gi`","placeholder":"Please enter a custom quota, the unit is `Gi`","default":"4","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
         requests:
-          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
-          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
-        replicas: '{"type":"int","label":"实例数","required":true,"description":"当前输入的实例数不符合规范，实例数的有效范围为 2 - 4，请调整后再次提交","default":2,"pattern":"^[2-4]$","placeholder":"请输入实例数","min":2,"max":4}'
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"Please enter a custom quota, the unit is `Core`","placeholder":"Please enter a custom quota, the unit is `Core`","default":"1","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
+          memory: '{"type":"string","label":"Memory","required":true,"description":"Please enter a custom quota, the unit is `Gi`","placeholder":"Please enter a custom quota, the unit is `Gi`","default":"4","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
+        replicas: '{"type":"int","label":"Replicas","required":true,"description":"The current number of instances does not meet the specifications, and the effective range of the number of instances is 2 - 4, please adjust it and submit it again","default":2,"pattern":"^[2-4]$","placeholder":"Please enter the number of instances","min":2,"max":4}'
         volume:
-          size: '{"type":"int","label":"存储大小","required":true,"description":"请输入存储大小","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","placeholder":"请输入存储大小","min":0.1}'
-          storageClass: '{"type":"storageClass","label":"存储类","required":true,"description":"请选择存储","placeholder":"请选择存储"}'
-#    password: '{"type":"password","label":"管理员账号密码","required":true,"description":"管理员的初始密码","placeholder":"输入管理员账户密码","default":"Hc@Cloud01","pattern":"^[^!&|;$\\'"><*?`(){}@#]*$"}'
+          size: '{"type":"int","label":"StorageSize","required":true,"description":"Please enter the storage size","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","placeholder":"Please enter the storage size","min":0.1}'
+          storageClass: '{"type":"storageClass","label":"StorageClass","required":true,"description":"Please select StorageClass","placeholder":"Please select StorageClass"}'
     password: |
       {
         "type": "password",
-        "label": "管理员账号密码",
+        "label": "AdminPassword",
         "required": true,
-        "description": "请输入由英文字母、数字或特殊字符“/、~、%、_、.”组成的密码信息",
-        "placeholder": "输入管理员账户密码",
+        "description": "Please enter a letter, number, or special character “/、~、%、_、.” The password information that consists of it",
+        "placeholder": "Enter your admin password",
         "default": "Hc@Cloud01",
         "pattern": "^[^!&|;$\\'\"><*?`(){}@#]{8,32}$"
        }
-    version: '{"type":"version","label":"版本","required":true,"default":"14.7"}'
+    version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
   preActions:
     - name: pre-pgsql-heimdallr-hdpool
       parameters:

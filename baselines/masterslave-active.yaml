@@ -3,8 +3,8 @@ kind: MiddlewareBaseline
 metadata:
   name: postgresql-master-slave-active
   annotations:
-    baselineName: "主从版-双活"
-    description: "主从版基线,包含核心功能和必要依赖,适用于快速部署和基本应用场景,稳定可靠,易于扩展和维护."
+    baselineName: "MasterSlave-DualActivation"
+    description: "The master-slave baseline contains core functions and necessary dependencies, suitable for rapid deployment and basic application scenarios, stable and reliable, easy to expand and maintain."
     active: "2"
 spec:
   operatorBaseline:
@@ -15,24 +15,24 @@ spec:
     resource:
       postgresql:
         limits:
-          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1","min":"0.1"}'
-          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4","min":"0.1"}'
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"Please enter a custom quota, the unit is `Core`","placeholder":"Please enter a custom quota, the unit is `Core`","default":"1","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
+          memory: '{"type":"string","label":"Memory","required":true,"description":"Please enter a custom quota, the unit is `Gi`","placeholder":"Please enter a custom quota, the unit is `Gi`","default":"4","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
         requests:
-          cpu: '{"type":"string","label":"CPU","required":true,"description":"请输入自定义配额,单位为Core","placeholder":"请输入自定义配额,单位为Core","default":"1","min":"0.1"}'
-          memory: '{"type":"string","label":"内存","required":true,"description":"请输入自定义配额,单位为Gi","placeholder":"请输入自定义配额,单位为Gi","default":"4","min":"0.1"}'
-        replicas: '{"type":"int","label":"实例数","required":true,"description":"当前输入的实例数不符合规范，节点数为2或4，请调整后再次提交","default":2,"pattern":"^(2|4)$","placeholder":"请输入实例数","min":"2","max":"4"}'
+          cpu: '{"type":"string","label":"CPU","required":true,"description":"Please enter a custom quota, the unit is `Core`","placeholder":"Please enter a custom quota, the unit is `Core`","default":"1","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
+          memory: '{"type":"string","label":"Memory","required":true,"description":"Please enter a custom quota, the unit is `Gi`","placeholder":"Please enter a custom quota, the unit is `Gi`","default":"4","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
+        replicas: '{"type":"int","label":"Replicas","required":true,"description":"The current number of instances does not meet the specifications, and the effective range of the number of instances is 2 - 4, please adjust it and submit it again","default":2,"pattern":"^[2-4]$","placeholder":"Please enter the number of instances","min":2,"max":4}'
         volumes: ""
     password: |
       {
         "type": "password",
-        "label": "管理员账号密码",
+        "label": "AdminPassword",
         "required": true,
-        "description": "请输入由英文字母、数字或特殊字符“/、~、%、_、.”组成的密码信息",
-        "placeholder": "输入管理员账户密码",
+        "description": "Please enter a letter, number, or special character “/、~、%、_、.” The password information that consists of it",
+        "placeholder": "Enter your admin password",
         "default": "Hc@Cloud01",
         "pattern": "^[^!&|;$\\'\"><*?`(){}@#]{8,32}$"
        }
-    version: '{"type":"version","label":"版本","required":true,"default":"14.7"}'
+    version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
   preActions:
     - name: pre-pgsql-heimdallr-hdpool
       parameters:
@@ -48,6 +48,8 @@ spec:
       parameters:
         fileLogging: true
         stdoutLogging: true
+        auditLogging: false
+        slowQueryLogging: false
       exposed: true
     - name: pre-pgsql-affinity
       parameters:

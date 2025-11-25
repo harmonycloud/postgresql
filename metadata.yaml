@@ -16,7 +16,7 @@ app:
 owner: HarmonyCloud # 供应商
 type: db # 类型
 chartType: PostgreSQL
-description: PostgreSQL 数据库 # 描述
+description: PostgreSQL Database # 描述
 changes: |
   2.5.2-1.4.0
     2025.10.14: 修改双活模式命名
