@@ -1,33 +1,33 @@
-# PostgreSQL 数据库服务
+# PostgreSQL Database Service
 
-## 描述
+## Description
 
-PostgreSQL 是一个功能强大的开源对象关系数据库系统，具有超过 30 年的积极开发历史，在可靠性、功能健壮性和性能方面赢得了良好的声誉。本服务基于 PostgreSQL 数据库，提供企业级的高可用、高性能数据库解决方案。
+PostgreSQL is a powerful open-source object-relational database system with more than 30 years of active development, known for reliability, robustness, and performance. This service builds on PostgreSQL to deliver enterprise-grade, highly available, and high-performance database capabilities.
 
-## 功能
+## Features
 
-### 核心功能
-- **高可用性**: 支持主从复制、自动故障转移
-- **数据持久化**: 基于 Kubernetes 持久化存储
-- **监控告警**: 集成 Prometheus 监控和告警规则
-- **备份恢复**: 支持逻辑备份和 WAL 归档
-- **连接池**: 可选的 PgBouncer 连接池支持
-- **安全认证**: 支持多种认证方式和 SSL 加密
+### Core capabilities
+- **High availability**: Supports primary-standby replication and automatic failover
+- **Durable storage**: Relies on Kubernetes persistent volumes
+- **Monitoring and alerting**: Integrates Prometheus metrics and alert rules
+- **Backup and restore**: Supports logical backups and WAL archiving
+- **Connection pooling**: Optional PgBouncer integration
+- **Security and authentication**: Multiple authentication methods plus SSL
 
-### 高级特性
-- **自动扩缩容**: 支持实例数量动态调整
-- **资源管理**: 灵活的 CPU 和内存资源配置
-- **网络隔离**: 支持主机网络和 Pod 网络模式
-- **时区配置**: 默认配置为 Asia/Shanghai 时区
-- **日志管理**: 支持文件日志和标准输出日志
-- **审计功能**: 集成 pgaudit 审计插件
+### Advanced features
+- **Auto scaling**: Dynamically adjusts the replica count
+- **Resource management**: Flexible CPU and memory sizing
+- **Network isolation**: Works with host-network and Pod-network modes
+- **Time zone control**: Defaults to the Asia/Shanghai time zone
+- **Logging**: Supports file-based and stdout logging
+- **Auditing**: Bundles the pgaudit extension
 
-## 支持版本
+## Supported versions
 
-### PostgreSQL 版本
-- **16.1** (最新版本)
-- **14.13** (推荐版本)
-- **14.7** (默认版本)
+### PostgreSQL releases
+- **16.1** (latest)
+- **14.13** (recommended)
+- **14.7** (default)
 - **14.2**
 - **13.8**
 - **13.6**
@@ -35,33 +35,33 @@ PostgreSQL 是一个功能强大的开源对象关系数据库系统，具有超
 - **12.10**
 - **11.15**
 
-### 组件版本
+### Component releases
 - **PostgreSQL Operator**: v1.7.1-2.5.1
-- **Spilo 镜像**: v1.3.0
+- **Spilo image**: v1.3.0
 - **PostgreSQL Exporter**: v0.10.1
 - **PgBouncer**: master-19
 - **Logical Backup**: v1.7.1
 
-## 架构
+## Architecture
 
-### 部署模式
+### Deployment modes
 
-#### 1. 单机版 (standalone)
-- **适用场景**: 开发测试环境、小规模应用
-- **特点**: 单实例部署，资源占用少，部署简单
-- **配置**: 1 个 PostgreSQL 实例
+#### 1. Standalone
+- **Use cases**: Development, testing, and small workloads
+- **Traits**: Single instance, minimal resources, quick to deploy
+- **Topology**: 1 PostgreSQL instance
 
-#### 2. 主从版 (master-slave)
-- **适用场景**: 生产环境、需要读写分离的应用
-- **特点**: 主从复制，支持故障自动切换
-- **配置**: 1 主 + N 从实例，支持自定义实例数量
+#### 2. Primary-standby
+- **Use cases**: Production workloads that need read/write separation
+- **Traits**: Primary-replica replication with automatic failover
+- **Topology**: 1 primary + N replicas, count configurable
 
-#### 3. 高可用版 (highly-available)
-- **适用场景**: 关键业务系统、对可用性要求极高的场景
-- **特点**: 多实例部署，自动故障转移，数据强一致性
-- **配置**: 3+ 实例，支持同步复制
+#### 3. Highly available
+- **Use cases**: Mission-critical workloads with strict uptime targets
+- **Traits**: Multi-instance deployment, automatic failover, strong consistency
+- **Topology**: 3+ instances with synchronous replication
 
-### 技术架构
+### Technical architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -83,132 +83,132 @@ PostgreSQL 是一个功能强大的开源对象关系数据库系统，具有超
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### 组件说明
+### Component overview
 
-- **PostgreSQL**: 核心数据库引擎
-- **Patroni**: 高可用管理器，负责故障检测和主从切换
-- **Spilo**: PostgreSQL 容器镜像，包含 Patroni 和必要的工具
-- **PostgreSQL Exporter**: Prometheus 监控指标收集器
-- **PgBouncer**: 连接池管理器（可选）
-- **Logical Backup**: 逻辑备份工具
+- **PostgreSQL**: Core database engine
+- **Patroni**: HA manager for failover orchestration
+- **Spilo**: Container image bundling PostgreSQL, Patroni, and tooling
+- **PostgreSQL Exporter**: Prometheus metrics collector
+- **PgBouncer**: Optional connection pooler
+- **Logical Backup**: Logical backup utility
 
-## 使用建议
+## Usage guidance
 
-### 环境选择
+### Environment selection
 
-#### 开发测试环境
-- **推荐配置**: 单机版
-- **资源规格**: CPU 1 Core, 内存 4Gi, 存储 20Gi
-- **版本选择**: PostgreSQL 14.7
-- **监控**: 基础监控即可
+#### Development and test
+- **Recommended topology**: Standalone
+- **Resources**: CPU 1 core, memory 4 Gi, storage 20 Gi
+- **Suggested version**: PostgreSQL 14.7
+- **Monitoring**: Basic metrics only
 
-#### 生产环境
-- **推荐配置**: 主从版或高可用版
-- **资源规格**: CPU 2+ Core, 内存 8+ Gi, 存储 100+ Gi
-- **版本选择**: PostgreSQL 14.13 或 16.1
-- **监控**: 完整监控 + 告警规则
+#### Production
+- **Recommended topology**: Primary-standby or highly available
+- **Resources**: CPU 2+ cores, memory 8+ Gi, storage 100+ Gi
+- **Suggested version**: PostgreSQL 14.13 or 16.1
+- **Monitoring**: Full metrics plus alerting
 
-### 配置建议
+### Configuration guidance
 
-#### 资源规划
+#### Resource planning
 ```yaml
-# 生产环境推荐配置
+# Recommended production settings
 resources:
   limits:
-    cpu: "2"        # 2 Core
-    memory: "8Gi"   # 8GB
+    cpu: "2"        # 2 cores
+    memory: "8Gi"   # 8 GB
   requests:
-    cpu: "1"        # 1 Core
-    memory: "4Gi"   # 4GB
+    cpu: "1"        # 1 core
+    memory: "4Gi"   # 4 GB
 
-# 存储配置
+# Storage profile
 volume:
-  size: 100         # 100GB
-  storageClass: "fast-ssd"  # 使用 SSD 存储类
+  size: 100         # 100 GB
+  storageClass: "fast-ssd"  # SSD-backed class
 ```
 
-#### 高可用配置
+#### High availability settings
 ```yaml
-# 主从复制配置
+# Primary-standby configuration
 patroni:
-  ttl: 30                    # 心跳超时时间
-  loop_wait: 10             # 检查间隔
-  retry_timeout: 10         # 重试超时
-  synchronous_mode: true    # 同步模式
-  maximum_lag_on_failover: 33554432  # 最大延迟
+  ttl: 30                    # Heartbeat timeout
+  loop_wait: 10              # Check interval
+  retry_timeout: 10          # Retry timeout
+  synchronous_mode: true     # Enable sync mode
+  maximum_lag_on_failover: 33554432  # Lag threshold
 ```
 
-#### 监控配置
+#### Monitoring profile
 ```yaml
-# 监控和告警
+# Monitoring and alerting
 monitor:
-  enableAlert: true         # 启用告警
-  enableExporter: true      # 启用指标收集
+  enableAlert: true          # Turn on alerts
+  enableExporter: true       # Enable metrics exporter
   exporterResource:
     exporter_default_cpu_limit: 100m
     exporter_default_memory_limit: 128Mi
 ```
 
-### 最佳实践
+### Best practices
 
-#### 1. 安全配置
-- 使用强密码策略（包含大小写字母、数字和特殊字符）
-- 启用 SSL 连接加密
-- 定期更新数据库密码
-- 配置适当的访问控制规则
+#### 1. Security
+- Enforce strong passwords with mixed character classes
+- Enable SSL/TLS for all connections
+- Rotate database credentials periodically
+- Apply least-privilege access controls
 
-#### 2. 性能优化
-- 根据负载调整 `shared_buffers` 和 `work_mem` 参数
-- 启用 `pg_stat_statements` 扩展进行查询分析
-- 配置合适的 `checkpoint` 和 `wal` 参数
-- 使用连接池减少连接开销
+#### 2. Performance tuning
+- Adjust `shared_buffers` and `work_mem` to match workload
+- Enable the `pg_stat_statements` extension for query insights
+- Tune `checkpoint` and `wal` parameters for throughput
+- Use a connection pool to limit connection churn
 
-#### 3. 备份策略
-- 启用 WAL 归档进行连续备份
-- 配置定期逻辑备份
-- 测试备份恢复流程
-- 将备份存储到安全的远程位置
+#### 3. Backup strategy
+- Enable WAL archiving for continuous protection
+- Schedule recurring logical backups
+- Regularly test restore drills
+- Store backups in a secure off-site location
 
-#### 4. 监控告警
-- 监控数据库连接数、查询性能、磁盘使用率
-- 设置关键指标告警阈值
-- 定期检查慢查询日志
-- 监控主从复制延迟
+#### 4. Monitoring and alerting
+- Track connection count, query latency, and disk usage
+- Define alert thresholds for critical KPIs
+- Review slow-query logs routinely
+- Watch replication lag across replicas
 
-#### 5. 运维管理
-- 定期进行数据库维护（VACUUM、ANALYZE）
-- 监控数据库大小和增长趋势
-- 制定容量规划策略
-- 建立故障处理流程
+#### 5. Operations
+- Run maintenance tasks (VACUUM, ANALYZE) on a schedule
+- Monitor database size and growth trends
+- Establish capacity plans
+- Document incident response procedures
 
-### 故障处理
+### Incident handling
 
-#### 常见问题
-1. **主从复制延迟**: 检查网络连接和磁盘 I/O 性能
-2. **连接数过多**: 调整 `max_connections` 或使用连接池
-3. **磁盘空间不足**: 清理日志文件或扩容存储
-4. **查询性能慢**: 分析执行计划，优化索引和查询
+#### Common issues
+1. **Replication lag**: Validate network health and disk I/O
+2. **Too many connections**: Raise `max_connections` or rely on pooling
+3. **Insufficient disk**: Purge logs or expand persistent volumes
+4. **Slow queries**: Review execution plans, indexes, and SQL
 
-#### 故障恢复
-1. **主节点故障**: Patroni 自动进行故障转移
-2. **数据损坏**: 从备份恢复或重建从节点
-3. **网络分区**: 等待网络恢复或手动干预
+#### Recovery steps
+1. **Primary failure**: Patroni triggers automatic failover
+2. **Data corruption**: Restore from backups or rebuild replicas
+3. **Network partition**: Wait for recovery or intervene manually
 
-### 版本升级
+### Upgrades
 
-#### 升级策略
-- 先在测试环境验证升级流程
-- 制定详细的升级计划和回滚方案
-- 在业务低峰期进行升级
-- 升级后进行全面测试
+#### Strategy
+- Rehearse the upgrade in a staging environment first
+- Prepare detailed upgrade and rollback documentation
+- Schedule changes during low-traffic windows
+- Execute comprehensive post-upgrade tests
 
-#### 升级步骤
-1. 备份当前数据库
-2. 升级 PostgreSQL Operator
-3. 更新数据库版本配置
-4. 执行滚动升级
-5. 验证升级结果
+#### Procedure
+1. Back up the existing database
+2. Upgrade the PostgreSQL Operator
+3. Update the PostgreSQL version configuration
+4. Perform a rolling restart or upgrade
+5. Validate that the upgrade succeeded
 
 ---
 
-**注意**: 在生产环境中使用前，请务必在测试环境中充分验证配置和功能。
+**Note**: Always verify configuration and functionality thoroughly in a test environment before deploying to production.
