@@ -54,3 +54,12 @@ label:
 
   - name: "StorageClass"
     name-zh: "存储类"
+
+actionAliasName:
+  - name: "DisasterRecoveryMiddleware"
+    name-zh: "灾备服务"
+  - name: "MasterSlaveSwitchover"
+    name-zh: "主从切换"
+  - name: "Restart"
+    name-zh: "服务重启"
+
