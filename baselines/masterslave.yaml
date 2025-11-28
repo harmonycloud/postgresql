@@ -261,9 +261,9 @@ spec:
           enableExporter: true
         customEnvs:
           TZ: "Asia/Shanghai"
-          # 全量备份支持通过BASE_BACKUP方式备份
+          # Full backup supports backup through BASE_BACKUP method
           HBA_BASE_BACKUP_FOR_WALG: "true"
-          # 覆盖PATH变量，指定pgsql版本，默认使用对应版本的pg工具
+          # Override PATH variable, specify pgsql version, use corresponding version of pg tools by default
           PATH: "/usr/lib/postgresql/$(PGVERSION)/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 
     - name: postgresql-postgres-sc
