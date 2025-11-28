@@ -66,7 +66,7 @@ spec:
             }
           }
         }
-    - name: create-data-syncer # 创建数据同步器
+    - name: create-data-syncer # Create data syncer
       type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
       cue: |
         output: {
@@ -198,14 +198,14 @@ spec:
     #        expose: true
     #      cmd:
     #        command:
-    #          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 10 http://{{ .Necessary.gossip.advertiseAddr }}:{{ .Necessary.gossip.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+    #          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 10 http://{{ .Necessary.gossip.advertiseAddr }}:{{ .Necessary.gossip.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # Wait for both ends of gossipcluster to start, use http request to determine if service is started
     #    - name: targetGossipWaitForReady
     #      output:
     #        type: "string"
     #        expose: true
     #      cmd:
     #        command:
-    #          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 5 http://{{ .Necessary.gossip.target.advertiseAddr }}:{{ .Necessary.gossip.target.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # 等待两端gossipcluster启动完成，使用http请求判断服务是否启动
+    #          - '{{ if and (eq .Necessary.handleType "update") (eq .Necessary.role "slave") }} for i in {1..10}; do curl -f -s --connect-timeout 1 --max-time 5 http://{{ .Necessary.gossip.target.advertiseAddr }}:{{ .Necessary.gossip.target.advertisePort }}/health >/dev/null && break; done && printf "true" {{ else }} printf 1{{ end }}' # Wait for both ends of gossipcluster to start, use http request to determine if service is started
     - name: editPgsqlReplicator
       type: "KubectlEdit"
       cue: |
