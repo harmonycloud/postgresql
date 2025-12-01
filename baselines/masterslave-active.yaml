@@ -62,7 +62,7 @@ spec:
         tolerations: []
       exposed: true
   parameters:
-    archiveCommandMsg: '{{`if [ $(cat /home/postgres/postgres.yml | grep "{{pg_name}}-" | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{archive_path}} && mkdir -p {{archive_path}}/archive_status ; find {{archive_path}} -type f {{archive_retention_time}} -exec rm -f {} \\;;cp %p {{archive_path}}/%f);else /bin/true; fi`}}'
+    archiveCommandMsg: '{{`if [ $(cat /home/postgres/postgres.yml | grep "{{pg_name}}-" | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{archive_path}} && mkdir -p {{archive_path}}/archive_status ; find {{archive_path}} -type f {{archive_retention_time}} -exec rm -f {} \;;cp %p {{archive_path}}/%f);else /bin/true; fi`}}'
     dockerImage: "{{ .Necessary.repository }}/spilo:v1.3.0"
     exporterImage: "{{ .Necessary.repository }}/postgres-exporter:v0.10.1"
     imagePullPolicy: IfNotPresent
