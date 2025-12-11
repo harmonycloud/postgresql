@@ -1,18 +1,20 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareActionBaseline
 metadata:
-  name: pgsql-reinitialize
+  name: pgsql-rebuild
   annotations:
-    alias: "MasterSlaveSwitchover"
+    alias: "RebuildStandbyDatabase"
 spec:
   baselineType: "OpsAction"
-  actionType: "reinitialize"
+  actionType: "rebuild"
   supportedBaselines:
     - "postgresql-master-slave"
     - "postgresql-master-slave-active"
   necessary:
+    force: '{"type":"boolean","label":"Force","required":true,"description":"Whether to force the rebuild","default":false}'
+    slavePodIP: '{"type":"string","label":"SlavePodIP","required":true,"description":"The IP of the slave pod","placeholder":"The IP of the slave pod"}'
   steps:
-    - name: getSyncSlaveName
+    - name: getMasterName
       output:
         type: "string"
         expose: true
@@ -25,4 +27,81 @@ spec:
           - "{{ .Globe.Namespace }}"
           - "{{ .Globe.MiddlewareName }}"
           - "-o"
-          - 'jsonpath=''{.status.conditions[?(@.type=="sync_slave")].name}'''
+          - 'jsonpath=''{.status.conditions[?(@.type=="master")].name}'''
+    - name: getRunningPod
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "pg"
+          - "-n"
+          - "{{ .Globe.Namespace }}"
+          - "{{ .Globe.MiddlewareName }}"
+          - "-o"
+          - 'jsonpath=''{.status.conditions[?(@.status=="True")].name}'''
+    - name: getPatroniServicePort
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "svc"
+          - "-n"
+          - "{{ .Globe.Namespace }}"
+          - "{{ .Globe.MiddlewareName }}-patroni"
+          - "-o"
+          - 'jsonpath=''{.spec.ports[?(@.name=="patroni")].port}'''
+    - name: patroniStatus
+      output:
+        type: "json"
+        expose: true
+      cmd:
+        command:
+          - |
+            {{- $runningPods := splitList " " .Step.getRunningPod.output }}
+            {{- $runningPod := "" }}
+            {{- if gt (len $runningPods) 0 }}
+            {{- $runningPod = index $runningPods 0 }}
+            kubectl exec {{ $runningPod }} -n {{ .Globe.Namespace }} -c postgres -- bash  -c "curl -s http://{{ .Globe.MiddlewareName }}-patroni:{{ .Step.getPatroniServicePort.output }}/patroni | jq ."
+            {{- else }}
+            echo "no running pod"
+            exit 1
+            {{- end }}
+    - name: rebuild
+      output:
+        type: "json"
+        expose: true
+      cmd:
+        command:
+          - |
+            {{-if eq .Step.getMasterName.output "" }}
+            echo "master not found"
+            exit 1
+            {{- end }}
+            {{-if eq .Step.patroniStatus.output.role "master" }}
+            echo "pod is master"
+            exit 1
+            {{- end }}
+            {{-if eq .Step.patroniStatus.output.state "running" }}
+            {{-if or ( not (hasKey .Step.patroniStatus.output "pause") ) ( and (hasKey .Step.patroniStatus.output "pause") (eq .Step.patroniStatus.output.pause false ))}}
+            curl -s -X POST http://{{ .Necessary.slavePodIP }}-patroni:8008/reinitialize -d '{"force": {{ .Necessary.force }}}'
+            {{- else }}
+            echo "switchover is not paused"
+            exit 1
+            {{- end }}
+            {{- else }}
+            echo "patroni is not running"
+            exit 1
+            {{- end }}
+    - name: updateMiddlewareAnnotations
+      cmd:
+        command:
+         - |
+           REBUILD_JSON='{"type":"http","output":"json","path":{"state":"state"},"handler":"http://{{ .Necessary.slavePodIP }}:8008/patroni"}'
+           REBUILD_JSON_BASE64=$(echo $REBUILD_JSON | base64 -w 0)
+           kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/rebuild=$REBUILD_JSON_BASE64 --overwrite=true

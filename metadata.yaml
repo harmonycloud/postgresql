@@ -26,3 +26,5 @@ changes: |
     2025.10.22: Modified audit logging configuration
     2025.11.04: Modified failover command
     2025.12.02: Add i18n translation files
+  2.5.2-1.5.0
+    2025.12.11: Add rebuild action
