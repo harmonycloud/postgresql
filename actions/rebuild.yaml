@@ -1,0 +1,28 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pgsql-reinitialize
+  annotations:
+    alias: "MasterSlaveSwitchover"
+spec:
+  baselineType: "OpsAction"
+  actionType: "reinitialize"
+  supportedBaselines:
+    - "postgresql-master-slave"
+    - "postgresql-master-slave-active"
+  necessary:
+  steps:
+    - name: getSyncSlaveName
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "pg"
+          - "-n"
+          - "{{ .Globe.Namespace }}"
+          - "{{ .Globe.MiddlewareName }}"
+          - "-o"
+          - 'jsonpath=''{.status.conditions[?(@.type=="sync_slave")].name}'''
