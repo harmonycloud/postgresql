@@ -28,3 +28,4 @@ changes: |
     2025.12.02: Add i18n translation files
   2.5.2-1.5.0
     2025.12.11: Add rebuild action
+    2025.12.15: 删除默认密码
