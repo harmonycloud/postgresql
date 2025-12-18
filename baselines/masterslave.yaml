@@ -50,7 +50,6 @@ spec:
         fileLogging: true
         stdoutLogging: true
         auditLogging: false
-        slowQueryLogging: false
       exposed: true
     - name: pre-pgsql-affinity
       parameters:
