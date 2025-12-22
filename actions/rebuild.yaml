@@ -89,7 +89,7 @@ spec:
             {{- end }}
             {{- if eq .Step.patroniStatus.output.state "running" }}
             {{- if or ( not (hasKey .Step.patroniStatus.output "pause") ) ( and (hasKey .Step.patroniStatus.output "pause") (eq .Step.patroniStatus.output.pause false ))}}
-            curl -s -X POST http://{{ .Necessary.slavePodIP }}-patroni:8008/reinitialize -d '{"force": {{ .Necessary.force }}}'
+            curl -s -X POST http://{{ .Necessary.slavePodIP }}:8008/reinitialize -d '{"force": {{ .Necessary.force }}}'
             {{- else }}
             echo "switchover is not paused"
             exit 1
