@@ -60,7 +60,7 @@ spec:
             {{- end }}
     - name: rebuild
       output:
-        type: "json"
+        type: "string"
         expose: true
       cmd:
         command:
