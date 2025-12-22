@@ -79,16 +79,16 @@ spec:
       cmd:
         command:
           - |
-            {{-if eq .Step.getMasterName.output "" }}
+            {{- if eq .Step.getMasterName.output "" }}
             echo "master not found"
             exit 1
             {{- end }}
-            {{-if eq .Step.patroniStatus.output.role "master" }}
+            {{- if eq .Step.patroniStatus.output.role "master" }}
             echo "pod is master"
             exit 1
             {{- end }}
-            {{-if eq .Step.patroniStatus.output.state "running" }}
-            {{-if or ( not (hasKey .Step.patroniStatus.output "pause") ) ( and (hasKey .Step.patroniStatus.output "pause") (eq .Step.patroniStatus.output.pause false ))}}
+            {{- if eq .Step.patroniStatus.output.state "running" }}
+            {{- if or ( not (hasKey .Step.patroniStatus.output "pause") ) ( and (hasKey .Step.patroniStatus.output "pause") (eq .Step.patroniStatus.output.pause false ))}}
             curl -s -X POST http://{{ .Necessary.slavePodIP }}-patroni:8008/reinitialize -d '{"force": {{ .Necessary.force }}}'
             {{- else }}
             echo "switchover is not paused"
