@@ -53,7 +53,7 @@ spec:
             {{- $runningPod := "" }}
             {{- if gt (len $runningPods) 0 }}
             {{- $runningPod = index $runningPods 0 }}
-            kubectl exec {{ $runningPod }} -n {{ .Globe.Namespace }} -c postgres -- bash  -c "curl -s http://{{ .Necessary.slavePodIP }:8008/patroni | jq ."
+            kubectl exec {{ $runningPod }} -n {{ .Globe.Namespace }} -c postgres -- bash  -c "curl -s http://{{ .Necessary.slavePodIP }}:8008/patroni | jq ."
             {{- else }}
             echo "no running pod"
             exit 1
