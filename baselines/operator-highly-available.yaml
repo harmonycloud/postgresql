@@ -4,7 +4,7 @@ metadata:
   name: postgresql-operator-highly-available
   annotations:
     baselineName: "HighAvailability"
-    description: "The high-availability baseline contains core functions and necessary dependencies, suitable for rapid deployment and basic application scenarios, stable and reliable, easy to scale and maintain."
+    description: "HighAvailability Baseline，incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
 spec:
   gvks:
     - name: v1

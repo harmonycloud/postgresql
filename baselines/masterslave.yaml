@@ -4,7 +4,7 @@ metadata:
   name: postgresql-master-slave
   annotations:
     baselineName: "MasterSlave Mode"
-    description: "The master-slave baseline contains core functions and necessary dependencies, suitable for rapid deployment and basic application scenarios, stable and reliable, easy to expand and maintain."
+    description: "MasterSlave Mode Baseline，incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
     mode: "HA"
 spec:
   operatorBaseline:
