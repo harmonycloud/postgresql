@@ -1,7 +1,7 @@
 baselineName:
-  - name: "MasterSlave"
+  - name: "MasterSlave Mode"
     name-zh: "主从版"
-  - name: "MasterSlave-DualActivation"
+  - name: "MasterSlave Mode A-A"
     name-zh: "主从版-双活"
   - name: "Standard"
     name-zh: "标准版"

@@ -3,7 +3,7 @@ kind: MiddlewareBaseline
 metadata:
   name: postgresql-master-slave-active
   annotations:
-    baselineName: "MasterSlave-DualActivation"
+    baselineName: "MasterSlave Mode A-A"
     description: "The master-slave baseline contains core functions and necessary dependencies, suitable for rapid deployment and basic application scenarios, stable and reliable, easy to expand and maintain."
     active: "2"
 spec:
