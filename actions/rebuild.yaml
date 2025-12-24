@@ -12,7 +12,7 @@ spec:
     - "postgresql-master-slave-active"
   necessary:
     force: '{"type":"boolean","label":"Force","required":true,"description":"Whether to force the rebuild","default":false}'
-    slavePodIP: '{"type":"string","label":"SlavePodIP","required":true,"description":"The IP of the slave pod","placeholder":"The IP of the slave pod"}'
+    slavePodIP: '{"type":"string","label":"SlavePodIP","required":true,"description":"Please enter the IP of the Slave node","placeholder":"Please enter the IP of the Slave node"}'
   steps:
     - name: getMasterName
       output:
