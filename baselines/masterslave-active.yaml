@@ -29,7 +29,7 @@ spec:
         "required": true,
         "description": "Please enter a password consisting of letters, numbers, or the special characters /, ~, %, _, ., with a length between 8 and 32 characters.",
         "placeholder": "Enter your admin password",
-        "pattern": "^[A-Za-z0-9~_./%]*$"
+        "pattern": "^[A-Za-z0-9~_./%]{8,32}$"
        }
     version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
   preActions:
