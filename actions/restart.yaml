@@ -3,7 +3,7 @@ kind: MiddlewareActionBaseline
 metadata:
   name: pgsql-restart
   annotations:
-    alias: "Restart"
+    alias: "Middleware Restart"
 spec:
   baselineType: "OpsAction"
   actionType: "restart"

@@ -68,7 +68,7 @@ actionAliasName:
     name-zh: "灾备服务"
   - name: "MasterSlaveSwitchover"
     name-zh: "主从切换"
-  - name: "Restart"
+  - name: "Middleware Restart"
     name-zh: "服务重启"
   - name: "RebuildStandbyDatabase"
     name-zh: "备库重搭"
