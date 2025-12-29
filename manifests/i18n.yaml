@@ -26,7 +26,7 @@ description:
     name-zh: "请输入存储大小"
   - name: "Please select storage"
     name-zh: "请选择存储"
-  - name: "Please enter a password consisting of letters, numbers, or the special characters /, ~, %, _, ., with a length between 8 and 32 characters."
+  - name: "Please enter a password consisting of letters, numbers, or the special characters \"/, ~, %, _, .\", with a length between 8 and 32 characters."
     name-zh: "请输入由英文字母、数字或特殊字符“/、~、%、_、.”组成且长度在8-32个字符范围内的密码信息"
   - name: "Please enter the IP of the Slave node"
     name-zh: "请输入从节点的IP地址"
