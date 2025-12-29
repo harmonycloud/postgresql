@@ -61,7 +61,7 @@ label:
   - name: "Force"
     name-zh: "是否强制"
   - name: "SlavePodIP"
-    name-zh: "Slave节点IP"
+    name-zh: "从节点IP"
 
 actionAliasName:
   - name: "DisasterRecoveryMiddleware"
