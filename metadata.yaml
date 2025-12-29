@@ -16,7 +16,7 @@ app:
 owner: HarmonyCloud # Vendor
 type: db # Type
 chartType: PostgreSQL
-description: PostgreSQL Database # Description
+description: PostgreSQL DataBase # Description
 changes: |
   2.5.2-1.4.0
     2025.10.14: Modified dual-active mode naming
