@@ -1,0 +1,159 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pgsql-migrate
+  annotations:
+    alias: "NodeMigration"
+    roles: "slave,sync_slave"
+spec:
+  baselineType: "OpsAction"
+  actionType: "migrate"
+  supportedBaselines:
+    - "postgresql-master-slave"
+    - "postgresql-master-slave-active"
+  necessary:
+    podName: '{"type":"string","label":"PodName","required":true,"description":"待迁移的 Pod 名称","placeholder":"请输入 Pod 名称"}'
+    hostName: '{"type":"string","label":"HostName","required":true,"description":"目标节点名称","placeholder":"请输入目标节点名称"}'
+  steps:
+    # 步骤1: 检查是否是主节点
+    - name: checkMasterNode
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "pg"
+          - "-n"
+          - "{{ .Globe.Namespace }}"
+          - "{{ .Globe.MiddlewareName }}"
+          - "-o"
+          - 'jsonpath=''{.status.conditions[?(@.type=="master")].name}'''
+
+    # 步骤2: 验证不是主节点
+    - name: validateNotMaster
+      cmd:
+        command:
+          - |                                                                                                                                                                                         
+            {{- if eq .Step.checkMasterNode.output .Necessary.podName }}                                                                                                                              
+            echo "错误: 主节点不允许执行迁移操作"                                                                                                                                                     
+            exit 1                                                                                                                                                                                    
+            {{- else }}                                                                                                                                                                               
+            echo "验证通过: Pod {{ .Necessary.podName }} 不是主节点"                                                                                                                                  
+            {{- end }}                                                                                                                                                                                
+
+    # 步骤3: 获取 Pod 使用的 PVC 名称
+    - name: getPvcName
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "pod"
+          - "-n"
+          - "{{ .Globe.Namespace }}"
+          - "{{ .Necessary.podName }}"
+          - "-o"
+          - 'jsonpath=''{.spec.volumes[?(@.persistentVolumeClaim)].persistentVolumeClaim.claimName}'''
+
+    # 步骤4: 获取 PV 名称
+    - name: getPvName
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "pvc"
+          - "-n"
+          - "{{ .Globe.Namespace }}"
+          - "{{ .Step.getPvcName.output }}"
+          - "-o"
+          - 'jsonpath=''{.spec.volumeName}'''
+
+    # 步骤5: 获取 PV 详细信息（JSON 格式）
+    - name: getPvDetails
+      output:
+        type: "json"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "pv"
+          - "{{ .Step.getPvName.output }}"
+          - "-o"
+          - "json"
+
+    # 步骤6: 判断存储类型
+    - name: checkStorageType
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - |                                                                                                                                                                                         
+            {{- $pvSpec := .Step.getPvDetails.output.spec }}                                                                                                                                          
+            {{- $isRemoteStorage := false }}                                                                                                                                                          
+                                                                                                                                                                                                      
+            {{- /* 检查是否有 NFS 或 GlusterFS */ -}}                                                                                                                                                 
+            {{- if or (hasKey $pvSpec "nfs") (hasKey $pvSpec "glusterfs") }}                                                                                                                          
+              {{- $isRemoteStorage = true }}                                                                                                                                                          
+            {{- end }}                                                                                                                                                                                
+                                                                                                                                                                                                      
+            {{- /* 检查 CSI driver */ -}}                                                                                                                                                             
+            {{- if hasKey $pvSpec "csi" }}                                                                                                                                                            
+              {{- $csiDriver := $pvSpec.csi.driver }}                                                                                                                                                 
+              {{- if contains "lvm" $csiDriver }}                                                                                                                                                     
+                {{- $isRemoteStorage = false }}                                                                                                                                                       
+              {{- else }}                                                                                                                                                                             
+                {{- $isRemoteStorage = true }}                                                                                                                                                        
+              {{- end }}                                                                                                                                                                              
+            {{- end }}                                                                                                                                                                                
+                                                                                                                                                                                                      
+            {{- if $isRemoteStorage }}                                                                                                                                                                
+            echo "remote"                                                                                                                                                                             
+            {{- else }}                                                                                                                                                                               
+            echo "local"                                                                                                                                                                              
+            exit 1                                                                                                                                                                                    
+            {{- end }}                                                                                                                                                                                
+
+    # 步骤7: 创建 Maintenance CR
+    - name: createMaintenanceCR
+      cmd:
+        command:
+          - |                                                                                                                                                                                         
+            {{- if ne .Step.checkStorageType.output "remote" }}                                                                                                                                       
+            echo "错误: 只有远程存储可以执行迁移操作"                                                                                                                                                 
+            exit 1                                                                                                                                                                                    
+            {{- end }}                                                                                                                                                                                
+                                                                                                                                                                                                      
+            # 生成 8 位 UUID                                                                                                                                                                          
+            UUID=$(cat /dev/urandom | tr -dc 'a-z0-9' | fold -w 8 | head -n 1)                                                                                                                        
+            CR_NAME="{{ .Globe.MiddlewareName }}-migrate-${UUID}"                                                                                                                                     
+                                                                                                                                                                                                      
+            # 创建 Maintenance CR                                                                                                                                                                     
+            cat <<EOF | kubectl apply -f -                                                                                                                                                            
+            apiVersion: maintenance.middleware.hc.cn/v1alpha1                                                                                                                                         
+            kind: Maintenance                                                                                                                                                                         
+            metadata:                                                                                                                                                                                 
+              namespace: {{ .Globe.Namespace }}                                                                                                                                                       
+              name: ${CR_NAME}                                                                                                                                                                        
+              labels:                                                                                                                                                                                 
+                app: {{ .Globe.MiddlewareName }}                                                                                                                                                      
+            spec:                                                                                                                                                                                     
+              action: "migrate"                                                                                                                                                                       
+              nodeRule:                                                                                                                                                                               
+                selector:                                                                                                                                                                             
+                  kubernetes.io/hostname: "{{ .Necessary.hostName }}"                                                                                                                               
+              param:                                                                                                                                                                                  
+                migrateEnable: "true"                                                                                                                                                                 
+                pod: "{{ .Necessary.podName }}"                                                                                                                                                       
+                namespace: "{{ .Globe.Namespace }}"                                                                                                                                                   
+            EOF                                                                                                                                                                                       
+                                                                                                                                                                                                      
+            echo "Maintenance CR ${CR_NAME} 创建成功"
