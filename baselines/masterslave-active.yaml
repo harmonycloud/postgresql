@@ -32,6 +32,8 @@ spec:
         "pattern": "^[A-Za-z0-9~_./%]{8,32}$"
        }
     version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
+    locale: '{"type":"enum","label":"Locale","options":"en_US.UTF-8,zh_CN.UTF-8,zh_TW.UTF-8","required":true,"description":"Please enter the locale","placeholder":"Please enter the locale","default":"en_US.UTF-8"}'
+    characterSet: '{"type":"enum","label":"CharacterSet","options":"UTF8","required":true,"description":"Please enter the character set","placeholder":"Please enter the character set","default":"UTF8"}'
   preActions:
     - name: pre-pgsql-heimdallr-hdpool
       parameters:
@@ -245,8 +247,8 @@ spec:
         - local   replication     postgres                              peer
       initdb:
         data-checksums: "true"
-        encoding: UTF8
-        locale: en_US.UTF-8
+        encoding: "{{ .Necessary.characterSet }}"
+        locale: "{{ .Necessary.locale }}"
     customEnvs:
       HBA_BASE_BACKUP_FOR_WALG: "true"
       PATH: /usr/lib/postgresql/$(PGVERSION)/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
