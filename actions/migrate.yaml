@@ -14,6 +14,7 @@ spec:
   necessary:
     podName: '{"type":"string","label":"PodName","required":true,"description":"待迁移的 Pod 名称","placeholder":"请输入 Pod 名称"}'
     hostName: '{"type":"string","label":"HostName","required":true,"description":"目标节点名称","placeholder":"请输入目标节点名称"}'
+    whiteList: ""
   steps:
     # 步骤1: 检查是否是主节点
     - name: checkMasterNode
@@ -59,24 +60,8 @@ spec:
           - "-o"
           - 'jsonpath=''{.spec.volumes[?(@.persistentVolumeClaim)].persistentVolumeClaim.claimName}'''
 
-    # 步骤4: 获取 PV 名称
-    - name: getPvName
-      output:
-        type: "string"
-        expose: true
-      cmd:
-        command:
-          - "kubectl"
-          - "get"
-          - "pvc"
-          - "-n"
-          - "{{ .Globe.Namespace }}"
-          - "{{ .Step.getPvcName.output }}"
-          - "-o"
-          - 'jsonpath=''{.spec.volumeName}'''
-
     # 步骤5: 获取 PV 详细信息（JSON 格式）
-    - name: getPvDetails
+    - name: getPvcDetails
       output:
         type: "json"
         expose: true
@@ -84,8 +69,22 @@ spec:
         command:
           - "kubectl"
           - "get"
-          - "pv"
-          - "{{ .Step.getPvName.output }}"
+          - "pvc"
+          - "{{ .Step.getPvcName.output }}"
+          - "-o"
+          - "json"
+
+    # 步骤6: 获取storageClass
+    - name: getStorageClass
+      output:
+        type: "json"
+        expose: true
+      cmd:
+        command:
+          - "kubectl"
+          - "get"
+          - "storageclass"
+          - "{{ .Step.getPvcDetails.output.spec.storageClassName }}"
           - "-o"
           - "json"
 
@@ -97,21 +96,27 @@ spec:
       cmd:
         command:
           - |                                                                                                                                                                                         
-            {{- $pvSpec := .Step.getPvDetails.output.spec }}                                                                                                                                          
+            {{- $storageClass := .Step.getStorageClass.output }}                                                                                                                                      
+            {{- $storageClassName := $storageClass.metadata.name }}                                                                                                                                   
+            {{- $storageTypeAnnotation := index $storageClass.metadata.annotations "storageservice.harmonycloud.cn/type" }}                                                                          
+            {{- $whiteList := .Necessary.whiteList }}                                                                                                                                                 
             {{- $isRemoteStorage := false }}                                                                                                                                                          
                                                                                                                                                                                                       
-            {{- /* 检查是否有 NFS 或 GlusterFS */ -}}                                                                                                                                                 
-            {{- if or (hasKey $pvSpec "nfs") (hasKey $pvSpec "glusterfs") }}                                                                                                                          
-              {{- $isRemoteStorage = true }}                                                                                                                                                          
+            {{- /* 检查 whiteList 数组中是否包含 storageClass 名称 */ -}}                                                                                                                             
+            {{- if $whiteList }}                                                                                                                                                                      
+              {{- range $whiteList }}                                                                                                                                                                 
+                {{- if eq . $storageClassName }}                                                                                                                                                      
+                  {{- $isRemoteStorage = true }}                                                                                                                                                      
+                {{- end }}                                                                                                                                                                            
+              {{- end }}                                                                                                                                                                              
             {{- end }}                                                                                                                                                                                
                                                                                                                                                                                                       
-            {{- /* 检查 CSI driver */ -}}                                                                                                                                                             
-            {{- if hasKey $pvSpec "csi" }}                                                                                                                                                            
-              {{- $csiDriver := $pvSpec.csi.driver }}                                                                                                                                                 
-              {{- if contains "lvm" $csiDriver }}                                                                                                                                                     
-                {{- $isRemoteStorage = false }}                                                                                                                                                       
-              {{- else }}                                                                                                                                                                             
-                {{- $isRemoteStorage = true }}                                                                                                                                                        
+            {{- /* 如果不在 whiteList 中，检查 storageClass annotations 中的存储类型 */ -}}                                                                                                          
+            {{- if not $isRemoteStorage }}                                                                                                                                                            
+              {{- if $storageTypeAnnotation }}                                                                                                                                                        
+                {{- if or (eq $storageTypeAnnotation "NFS") (eq $storageTypeAnnotation "GlusterFS") (eq $storageTypeAnnotation "ALI-NAS") (eq $storageTypeAnnotation "ALI-DISK") }}
+                  {{- $isRemoteStorage = true }}                                                                                                                                                      
+                {{- end }}                                                                                                                                                                            
               {{- end }}                                                                                                                                                                              
             {{- end }}                                                                                                                                                                                
                                                                                                                                                                                                       
