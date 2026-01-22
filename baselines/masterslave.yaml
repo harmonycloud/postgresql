@@ -42,7 +42,7 @@ spec:
         networkCardList: [ ]
         annotations: { }
       fixed: false
-      exposed: true
+      exposed: false
     - name: pre-postgresql-alertrule-labels
       parameters:
         labels: {}
