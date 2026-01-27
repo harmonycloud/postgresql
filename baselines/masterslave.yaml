@@ -31,7 +31,7 @@ spec:
         "required": true,
         "description": "Please enter a password consisting of English letters, numbers, or the special characters \"/, ~, %, _, .\", with a length between 8 and 32 characters.",
         "placeholder": "Enter your admin password",
-        "pattern": "^[A-Za-z0-9~_./%^+=:\-\[\]]{8,32}$"
+        "pattern": "^[A-Za-z0-9~_./%^+=:\\-\\[\\]]{8,32}$"
        }
     version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
     locale: '{"type":"enum","label":"Locale","options":"en_US.UTF-8,zh_CN.UTF-8,zh_TW.UTF-8","required":true,"description":"Please enter the locale","placeholder":"Please enter the locale","default":"en_US.UTF-8"}'
