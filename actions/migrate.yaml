@@ -8,9 +8,6 @@ metadata:
 spec:
   baselineType: "OpsAction"
   actionType: "migrate"
-  supportedBaselines:
-    - "postgresql-master-slave"
-    - "postgresql-master-slave-active"
   necessary:
     podName: '{"type":"string","label":"PodName","required":true,"description":"待迁移的 Pod 名称","placeholder":"请输入 Pod 名称"}'
     hostName: '{"type":"string","label":"HostName","required":true,"description":"目标节点名称","placeholder":"请输入目标节点名称"}'
@@ -25,12 +22,12 @@ spec:
         command:
           - "kubectl"
           - "get"
-          - "pg"
+          - "mid"
           - "-n"
           - "{{ .Globe.Namespace }}"
           - "{{ .Globe.MiddlewareName }}"
           - "-o"
-          - 'jsonpath=''{.status.conditions[?(@.type=="master")].name}'''
+          - 'jsonpath=''{.status.customResources.include.pods[?(@.type=="master")].name}'''
 
     # 步骤2: 验证不是主节点
     - name: validateNotMaster
