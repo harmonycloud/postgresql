@@ -63,6 +63,12 @@ label:
   - name: "SlavePodIP"
     name-zh: "从节点IP"
 
+  - name: "CharacterSet"
+    name-zh: "字符集"
+  - name: "Locale"
+    name-zh: "语言环境"
+
+
 actionAliasName:
   - name: "DisasterRecoveryMiddleware"
     name-zh: "灾备服务"
