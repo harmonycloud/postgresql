@@ -78,4 +78,6 @@ actionAliasName:
     name-zh: "服务重启"
   - name: "RebuildStandbyDatabase"
     name-zh: "备库重搭"
+  - name: "NodeMigration"
+    name-zh: "节点迁移"
 
