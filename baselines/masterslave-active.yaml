@@ -35,12 +35,6 @@ spec:
     locale: '{"type":"enum","label":"Locale","options":"en_US.UTF-8,zh_CN.UTF-8,zh_TW.UTF-8","required":true,"description":"Please enter the locale","placeholder":"Please enter the locale","default":"zh_CN.UTF-8"}'
     characterSet: '{"type":"enum","label":"Character Set","options":"UTF8","required":true,"description":"Please enter the character set","placeholder":"Please enter the character set","default":"UTF8"}'
   preActions:
-    - name: pre-pgsql-heimdallr-hdpool
-      parameters:
-        networkCardList: [ ]
-        annotations: { }
-      fixed: false
-      exposed: true
     - name: pre-postgresql-alertrule-labels
       parameters:
         labels: {}
