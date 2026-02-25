@@ -4,6 +4,7 @@ metadata:
   name: postgresql-alertrule
 spec:
   template: |
+    {{- if and (.Values.monitor.enableAlert) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
     apiVersion: monitoring.coreos.com/v1
     kind: PrometheusRule
     metadata:
@@ -17,239 +18,727 @@ spec:
         rules:
         - alert: PostgresqlExporterDown
           annotations:
-            alertLevel: warning
             message: "PostgreSQL Exporter is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }})"
             metric: up
             product: harmonycloud
             service: metrics
-          expr: up{service='{{ .Globe.Name }}'} == 0
-          for: 5m
-          labels:
-            severity: warning
-            project: zeus
-            subject: middleware
-            {{- with .Values.labels }}
-            {{- toYaml . | nindent 8 }}
+            {{- if .Values.alertRules.PostgresqlExporterDown.silence }}
+            silence: {{ .Values.alertRules.PostgresqlExporterDown.silence }}
             {{- end }}
+          expr: up{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'} == 0
+          for: {{ .Values.alertRules.PostgresqlExporterDown.interval | default "5" }}m
+          labels:
+            severity: {{ .Values.alertRules.PostgresqlExporterDown.alertLevel | default "warning" }}
+            middleware: postgresql
+            namespace: {{ .Globe.Namespace }}
+            service: {{ .Globe.Name }}
+            {{- if .Values.clusterId }}
+            clusterId: {{ .Values.clusterId }}
+            {{- end }} 
       - name: postgresql-alerts
         rules:
           - alert: PostgresqlDown
             expr: pg_up{service='{{ .Globe.Name }}'} == 0 or kube_pod_container_status_running{container="postgres", namespace='{{ .Globe.Namespace }}', pod=~"{{ .Globe.Name }}-[0-9]"} == 0
-            for: 5m
+            for: {{ .Values.alertRules.PostgresqlDown.interval | default "5" }}m
             labels:
-              severity: critical
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
-              {{- end }}
+              severity: {{ .Values.alertRules.PostgresqlDown.alertLevel | default "critical" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
-              alertLevel: critical
               product: harmonycloud
               message: "PostgreSQL instance is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
+              {{- if .Values.alertRules.PostgresqlDown.silence }}
+              silence: {{ .Values.alertRules.PostgresqlDown.silence }}
+              {{- end }}
+    
           - alert: PostgresqlHighConnections
-            expr: sum by (pod) (pg_stat_activity_count{datname!~"template.*",service='{{ .Globe.Name }}'}) > (sum by (pod) (pg_settings_max_connections{datname!~"template.*",service='{{ .Globe.Name }}'}) - sum by (pod) (pg_settings_superuser_reserved_connections{datname!~"template.*",service='{{ .Globe.Name }}'})) * 0.8
-            for: 5m
+            expr: sum by (pod) (pg_stat_activity_count{namespace='{{ .Globe.Namespace }}',datname!~"template.*",service='{{ .Globe.Name }}'}) / (sum by (pod) (pg_settings_max_connections{namespace='{{ .Globe.Namespace }}',datname!~"template.*",service='{{ .Globe.Name }}'}) - sum by (pod) (pg_settings_superuser_reserved_connections{namespace='{{ .Globe.Namespace }}',datname!~"template.*",service='{{ .Globe.Name }}'})) * 100 > {{ .Values.alertRules.PostgresqlHighConnections.threshold | default 80 }}
+            for: {{ .Values.alertRules.PostgresqlHighConnections.interval | default "5" }}m
             labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
-              {{- end }}
+              severity: {{ .Values.alertRules.PostgresqlHighConnections.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
-              alertLevel: warning
               product: harmonycloud
-              message: 'PostgreSQL instance has too many connections (> 80%), number of current connections: {{ `{{ $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-          - alert: Postgresql_deadlocks
-            expr: increase(pg_stat_database_deadlocks{service='{{ .Globe.Name }}', datname!~"template.*|postgres"}[1m]) > 5
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              message: 'PostgreSQL instance has too many connections (> {{ .Values.alertRules.PostgresqlHighConnections.threshold | default 80 }}%), number of current connections: {{ `{{ $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlHighConnections.silence }}
+              silence: {{ .Values.alertRules.PostgresqlHighConnections.silence }}
               {{- end }}
+    
+          - alert: Postgresql_deadlocks
+            expr: increase(pg_stat_database_deadlocks{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}', datname!~"template.*"}[1m]) > {{ .Values.alertRules.Postgresql_deadlocks.threshold | default 5 }}
+            for: {{ .Values.alertRules.Postgresql_deadlocks.interval | default "1" }}m
+            labels:
+              severity: {{ .Values.alertRules.Postgresql_deadlocks.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
-              alertLevel: warning
               product: harmonycloud
               message: 'PostgreSQL instance has too many dead locks, current_value={{ `{{ $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.datname }}`}})'
-          - alert: PostgresqlUnusedReplicationSlot
-            expr: pg_replication_slots_active{service='{{ .Globe.Name }}'} == 0
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              {{- if .Values.alertRules.Postgresql_deadlocks.silence }}
+              silence: {{ .Values.alertRules.Postgresql_deadlocks.silence }}
               {{- end }}
+    
+          - alert: PostgresqlUnusedReplicationSlot
+            expr: sum(pg_replication_slots_active{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'}) by (slot_name) == 0
+            for: {{ .Values.alertRules.PostgresqlUnusedReplicationSlot.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlUnusedReplicationSlot.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
-              alertLevel: warning
               product: harmonycloud
               message: "PostgreSQL instance has unused replication slot. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
-          - alert: PostgresqlTooManyLocksAcquired
-            expr: ((sum (pg_locks_count)) * 100 / (pg_settings_max_locks_per_transaction{service='{{ .Globe.Name }}'} * pg_settings_max_connections{service='{{ .Globe.Name }}'})) > 20
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              {{- if .Values.alertRules.PostgresqlUnusedReplicationSlot.silence }}
+              silence: {{ .Values.alertRules.PostgresqlUnusedReplicationSlot.silence }}
               {{- end }}
+    
+    
+          - alert: PostgresqlTooManyLocksAcquired
+            expr: ((sum (pg_locks_count)) * 100 / (pg_settings_max_locks_per_transaction{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'} * pg_settings_max_connections{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'})) > {{ .Values.alertRules.PostgresqlTooManyLocksAcquired.threshold | default 20 }}
+            for: {{ .Values.alertRules.PostgresqlTooManyLocksAcquired.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlTooManyLocksAcquired.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
-              alertLevel: warning
               product: harmonycloud
               message: 'PostgreSQL instance has too many locks acquired, occupies {{ `{{ printf "%.0f" $value }}` }}% of the pg_settings_max_locks_per_transaction. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-          - alert: PostgresqlVolumeUsage70
-            expr:  (100* kube_persistentvolumeclaim_info{namespace='{{ .Globe.Namespace }}', persistentvolumeclaim=~"pgdata-{{ .Globe.Name }}-[0-9]"}) * on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > 70
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              {{- if .Values.alertRules.PostgresqlTooManyLocksAcquired.silence }}
+              silence: {{ .Values.alertRules.PostgresqlTooManyLocksAcquired.silence }}
               {{- end }}
+    
+    
+          - alert: PostgresqlVolumeUsageMinor
+            expr:  (100* kube_persistentvolumeclaim_info{namespace='{{ .Globe.Namespace }}', persistentvolumeclaim=~"pgdata-{{ .Globe.Name }}-[0-9]"}) * on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > {{ .Values.alertRules.PostgresqlVolumeUsageMinor.threshold | default 70 }}
+            for: {{ .Values.alertRules.PostgresqlVolumeUsageMinor.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlVolumeUsageMinor.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
-              alertLevel: warning
               product: harmonycloud
-              message: 'The disk usage of PostgreSQL has exceeded 70%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
-          - alert: PostgresqlVolumeUsage85
-            expr:  (100* kube_persistentvolumeclaim_info{namespace='{{ .Globe.Namespace }}', persistentvolumeclaim=~"pgdata-{{ .Globe.Name }}-[0-9]"}) * on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > 85
-            for: 5m
-            labels:
-              severity: critical
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              message: 'The disk usage of PostgreSQL has exceeded {{ .Values.alertRules.PostgresqlVolumeUsageMinor.threshold | default 70 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
+              {{- if .Values.alertRules.PostgresqlVolumeUsageMinor.silence }}
+              silence: {{ .Values.alertRules.PostgresqlVolumeUsageMinor.silence }}
               {{- end }}
+    
+          - alert: PostgresqlVolumeUsageMajor
+            expr:  (100* kube_persistentvolumeclaim_info{namespace='{{ .Globe.Namespace }}', persistentvolumeclaim=~"pgdata-{{ .Globe.Name }}-[0-9]"}) * on(volumename) group_left max(label_replace ((used_size_kb / total_size_kb),"volumename", "$1", "pv", "(.+)")) by (volumename) > {{ .Values.alertRules.PostgresqlVolumeUsageMajor.threshold | default 85 }}
+            for: {{ .Values.alertRules.PostgresqlVolumeUsageMajor.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlVolumeUsageMajor.alertLevel | default "critical" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
-              alertLevel: critical
               product: harmonycloud
-              message: 'The disk usage of PostgreSQL has exceeded 85%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
-          - alert: PostgresqlWorkingSetMemoryUsageHigh95
-            annotations:
-              message: 'The memory usage of PostgreSQL has exceeded 95%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-            expr: sum(container_memory_working_set_bytes{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',endpoint!="",container="postgres"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',resource="memory",container="postgres"}) by (pod) > 95
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              message: 'The disk usage of PostgreSQL has exceeded {{ .Values.alertRules.PostgresqlVolumeUsageMajor.threshold | default 85 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
+              {{- if .Values.alertRules.PostgresqlVolumeUsageMajor.silence }}
+              silence: {{ .Values.alertRules.PostgresqlVolumeUsageMajor.silence }}
               {{- end }}
-          - alert: PostgresqlRSSMemoryUsageHigh80
+    
+          - alert: PostgresqlWorkingSetMemoryUsageHigh
             annotations:
-              message: 'The rss memory usage of PostgreSQL has exceeded 80%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-            expr: sum(container_memory_rss{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',endpoint!="",container="postgres"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',resource="memory",container="postgres"}) by (pod) > 80
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              message: 'The memory usage of PostgreSQL has exceeded {{ .Values.alertRules.PostgresqlWorkingSetMemoryUsageHigh.threshold | default 95 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlWorkingSetMemoryUsageHigh.silence }}
+              silence: {{ .Values.alertRules.PostgresqlWorkingSetMemoryUsageHigh.silence }}
               {{- end }}
+            expr: sum(container_memory_working_set_bytes{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',endpoint!="",container="postgres"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',resource="memory",container="postgres"}) by (pod) > {{ .Values.alertRules.PostgresqlWorkingSetMemoryUsageHigh.threshold | default 95 }}
+            for: {{ .Values.alertRules.PostgresqlWorkingSetMemoryUsageHigh.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlWorkingSetMemoryUsageHigh.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
+          - alert: PostgresqlExporterWorkingSetMemoryUsageHigh
+            annotations:
+              message: 'The memory usage of PostgreSQL exporter has exceeded {{ .Values.alertRules.PostgresqlExporterWorkingSetMemoryUsageHigh.threshold | default 85 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlExporterWorkingSetMemoryUsageHigh.silence }}
+              silence: {{ .Values.alertRules.PostgresqlExporterWorkingSetMemoryUsageHigh.silence }}
+              {{- end }}
+            expr: sum(container_memory_working_set_bytes{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',endpoint!="",container="exporter"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',resource="memory",container="exporter"}) by (pod) > {{ .Values.alertRules.PostgresqlExporterWorkingSetMemoryUsageHigh.threshold | default 85 }}
+            for: {{ .Values.alertRules.PostgresqlExporterWorkingSetMemoryUsageHigh.interval | default "1" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlExporterWorkingSetMemoryUsageHigh.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
+          - alert: PostgresqlRSSMemoryUsageHigh
+            annotations:
+              message: 'The rss memory usage of PostgreSQL has exceeded {{ .Values.alertRules.PostgresqlRSSMemoryUsageHigh.threshold | default 80 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlRSSMemoryUsageHigh.silence }}
+              silence: {{ .Values.alertRules.PostgresqlRSSMemoryUsageHigh.silence }}
+              {{- end }}
+            expr: sum(container_memory_rss{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',endpoint!="",container="postgres"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',resource="memory",container="postgres"}) by (pod) > {{ .Values.alertRules.PostgresqlRSSMemoryUsageHigh.threshold | default 80 }}
+            for: {{ .Values.alertRules.PostgresqlRSSMemoryUsageHigh.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlRSSMemoryUsageHigh.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
           - alert: PostgresqlCpuUsageHigh
             annotations:
-              message: 'The cpu usage of PostgreSQL has exceeded 90%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-            expr: sum(rate (container_cpu_usage_seconds_total{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',endpoint!="",container="postgres"}[5m]) ) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',resource="cpu",container="postgres"}) by (pod)  > 90
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              message: 'The cpu usage of PostgreSQL has exceeded {{ .Values.alertRules.PostgresqlCpuUsageHigh.threshold | default 90 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlCpuUsageHigh.silence }}
+              silence: {{ .Values.alertRules.PostgresqlCpuUsageHigh.silence }}
               {{- end }}
+            expr: sum(rate (container_cpu_usage_seconds_total{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',endpoint!="",container="postgres"}[5m]) ) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]',resource="cpu",container="postgres"}) by (pod)  > {{ .Values.alertRules.PostgresqlCpuUsageHigh.threshold | default 90 }}
+            for: {{ .Values.alertRules.PostgresqlCpuUsageHigh.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlCpuUsageHigh.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
+          {{- if .Values.alertRules.PostgresqlLongRunningQueries.enable }}
+          - alert: PostgresqlLongRunningQueries
+            annotations:
+              message: 'There are {{ `{{ printf "%.0f" $value }}` }} queries in the server that have been running for more than {{ .Values.alertRules.PostgresqlLongRunningQueries.parameters.timeSinceQueryStart | default "3600" }} seconds.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlLongRunningQueries.silence }}
+              silence: {{ .Values.alertRules.PostgresqlLongRunningQueries.silence }}
+              {{- end }}
+            expr: sum(long_running_queries_count{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'})  by (pod) > {{ .Values.alertRules.PostgresqlLongRunningQueries.threshold | default 10 }}
+            for: {{ .Values.alertRules.PostgresqlLongRunningQueries.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlLongRunningQueries.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+          {{- end }}
+    
+          {{- if .Values.alertRules.PostgresqlLongRunningTransactions.enable }}
+          - alert: PostgresqlLongRunningTransactions
+            annotations:
+              message: 'There are {{ `{{ printf "%.0f" $value }}` }} transactions in the server that have been running for more than {{ .Values.alertRules.PostgresqlLongRunningTransactions.parameters.timeSinceTransactionStart | default "3600" }} seconds.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlLongRunningTransactions.silence }}
+              silence: {{ .Values.alertRules.PostgresqlLongRunningTransactions.silence }}
+              {{- end }}
+            expr: sum(long_running_transactions_count{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'})  by (pod) > {{ .Values.alertRules.PostgresqlLongRunningTransactions.threshold | default 10 }}
+            for: {{ .Values.alertRules.PostgresqlLongRunningTransactions.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlLongRunningTransactions.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+          {{- end }}
+          
+          - alert: PostgresqlPhysicalReplicationLagSize
+            annotations:
+              message: 'Streaming Replication: There are {{ `{{ printf "%.0f" $value }}` }} WAL files pending to be replayed at replica.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlPhysicalReplicationLagSize.silence }}
+              silence: {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSize.silence }}
+              {{- end }}
+            expr: sum(pg_replication_physical_pg_wal_lsn_diff{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'})  by (application_name) / (16 * 1024 * 1024) > {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSize.threshold | default 40 }}
+            for: {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSize.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSize.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+    
+          - alert: PostgresqlPhysicalReplicationLagSeconds
+            annotations:
+              message: 'Streaming Replication: Replica node lags primary node by {{ `{{ printf "%.0f" $value }}` }} minutes, replication delay threshold exceeded.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlPhysicalReplicationLagSeconds.silence }}
+              silence: {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSeconds.silence }}
+              {{- end }}
+            expr: pg_replication_lag_seconds{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'} * on(instance,service,pod,namespace,middleware) (pg_replication_is_replica == 1) / 60 > {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSeconds.threshold | default 30 }}
+            for: {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSeconds.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlPhysicalReplicationLagSeconds.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+    
+          - alert: PostgresqlLogicalReplicationLagSize
+            annotations:
+              message: 'Logical Replication: The subscription delay exceeds {{ .Values.alertRules.PostgresqlLogicalReplicationLagSize.threshold | default 640 }} Mb, and the current value is {{ `{{ printf "%.0f" $value }}` }} Mb. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, slot_name: {{`{{ $labels.slot_name }}`}}, database: {{`{{ $labels.database }}`}})'
+              {{- if .Values.alertRules.PostgresqlLogicalReplicationLagSize.silence }}
+              silence: {{ .Values.alertRules.PostgresqlLogicalReplicationLagSize.silence }}
+              {{- end }}
+            expr: (pg_replication_logical_pg_wal_lsn_diff{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'} and pg_replication_logical_is_replica{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}'} == 0) / ( 1024 * 1024) > {{ .Values.alertRules.PostgresqlLogicalReplicationLagSize.threshold | default 640 }}
+            for: {{ .Values.alertRules.PostgresqlLogicalReplicationLagSize.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlLogicalReplicationLagSize.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+    
+          {{- if .Values.alertRules.PostgresqlWALLastAutoVacuum.enable }}
+          - alert: PostgresqlWALLastAutoVacuum
+            annotations:
+              message: 'The AutoVacuum process has not been executed for more than {{ .Values.alertRules.PostgresqlWALLastAutoVacuum.threshold | default 6 }} hours. current_value={{ `{{ printf "%.0f" $value }}/60/60` }} (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}}, schemaname: {{`{{ $labels.schemaname }}`}}, relname: {{`{{ $labels.relname }}`}})'
+              {{- if .Values.alertRules.PostgresqlWALLastAutoVacuum.silence }}
+              silence: {{ .Values.alertRules.PostgresqlWALLastAutoVacuum.silence }}
+              {{- end }}
+            expr: |
+              ((time() - (max_over_time(pg_stat_user_tables_last_autovacuum_time{
+                datname!="template0",
+                datname!="template1",
+                namespace="{{ .Globe.Namespace }}",
+                pod=~'{{ .Globe.Name }}-[0-9]'
+                {{- if and .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters.datname }}
+                ,datname=~"{{ .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters.datname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters.schemaname }}
+                ,schemaname=~"{{ .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters.schemaname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters.relname }}
+                ,relname=~"{{ .Values.alertRules.PostgresqlWALLastAutoVacuum.parameters.relname }}"
+                {{- end }}
+              }[5m]) != 0)) and pg_stat_user_tables_last_autovacuum_is_replica == 0) / 60 / 60 > {{ .Values.alertRules.PostgresqlWALLastAutoVacuum.threshold | default 6 }}
+            for: {{ .Values.alertRules.PostgresqlWALLastAutoVacuum.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlWALLastAutoVacuum.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}    
+          {{- end }}
+    
+          {{- if .Values.alertRules.PostgresqlWALLastVacuum.enable }}
+          - alert: PostgresqlWALLastVacuum
+            annotations:
+              message: 'The Vacuum process has not been executed for more than {{ .Values.alertRules.PostgresqlWALLastVacuum.threshold | default 6 }} hours. current_value={{ `{{ printf "%.0f" $value }}/60/60` }} (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}}, schemaname: {{`{{ $labels.schemaname }}`}}, relname: {{`{{ $labels.relname }}`}})'
+              {{- if .Values.alertRules.PostgresqlWALLastVacuum.silence }}
+              silence: {{ .Values.alertRules.PostgresqlWALLastVacuum.silence }}
+              {{- end }}
+            expr: |
+              ((time() - (max_over_time(pg_stat_user_tables_last_vacuum_time{
+                datname!="template0",
+                datname!="template1",
+                namespace="{{ .Globe.Namespace }}",
+                pod=~'{{ .Globe.Name }}-[0-9]'
+                {{- if and .Values.alertRules.PostgresqlWALLastVacuum.parameters .Values.alertRules.PostgresqlWALLastVacuum.parameters.datname }}
+                ,datname=~"{{ .Values.alertRules.PostgresqlWALLastVacuum.parameters.datname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlWALLastVacuum.parameters .Values.alertRules.PostgresqlWALLastVacuum.parameters.schemaname }}
+                ,schemaname=~"{{ .Values.alertRules.PostgresqlWALLastVacuum.parameters.schemaname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlWALLastVacuum.parameters .Values.alertRules.PostgresqlWALLastVacuum.parameters.relname }}
+                ,relname=~"{{ .Values.alertRules.PostgresqlWALLastVacuum.parameters.relname }}"
+                {{- end }}
+              }[5m]) != 0)) and pg_stat_user_tables_last_vacuum_is_replica == 0) / 60 / 60 > {{ .Values.alertRules.PostgresqlWALLastVacuum.threshold | default 6 }}
+            for: {{ .Values.alertRules.PostgresqlWALLastVacuum.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlWALLastVacuum.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}    
+          {{- end }}
+    
+          {{- if .Values.alertRules.PostgresqlArchivingWALStatus.enable }}
+          - alert: PostgresqlArchivingWALStatus 
+            annotations:
+              message: 'The WAL archiving process has been in an idle state for more than {{ `{{ printf "%.0f" $value }}` }} minutes.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlArchivingWALStatus.silence }}
+              silence: {{ .Values.alertRules.PostgresqlArchivingWALStatus.silence }}
+              {{- end }}
+            expr: sum(pg_stat_archiver_last_archive_age{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'})  by (pod) / 60 > {{ .Values.alertRules.PostgresqlArchivingWALStatus.threshold | default 60 }}
+            for: {{ .Values.alertRules.PostgresqlArchivingWALStatus.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlArchivingWALStatus.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}    
+          {{- end }}
+    
+          - alert: PostgresqlUserExpiry
+            annotations:
+              message: 'The validity period of the user is less than {{ .Values.alertRules.PostgresqlUserExpiry.threshold | default 7 }} days. current_value={{ `{{ printf "%.0f" $value }}` }} days (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, usename: {{`{{ $labels.usename }}`}})'
+              {{- if .Values.alertRules.PostgresqlUserExpiry.silence }}
+              silence: {{ .Values.alertRules.PostgresqlUserExpiry.silence }}
+              {{- end }}
+            expr: |
+              (((max_over_time(pg_user_valuntil{
+                namespace="{{ .Globe.Namespace }}",
+                pod=~'{{ .Globe.Name }}-[0-9]'
+              }[5m]) != 0) - time())) / 86400 < {{ .Values.alertRules.PostgresqlUserExpiry.threshold | default 7 }} and pg_user_is_replica == 0
+            for: {{ .Values.alertRules.PostgresqlUserExpiry.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlUserExpiry.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}  
+    
+          - alert: PostgresqlUngrantedLocks
+            annotations:
+              message: 'There are {{ `{{ printf "%.0f" $value }}` }} ungranted locks. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlUngrantedLocks.silence }}
+              silence: {{ .Values.alertRules.PostgresqlUngrantedLocks.silence }}
+              {{- end }}
+            expr: sum(pg_locks_lock_count{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'}) by (pod) > {{ .Values.alertRules.PostgresqlUngrantedLocks.threshold | default 10 }}
+            for: {{ .Values.alertRules.PostgresqlUngrantedLocks.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlUngrantedLocks.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}  
+    
+          - alert: PostgresqlTowardsWraparound
+            annotations:
+              message: 'The database is approaching the wraparound point, current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PostgresqlTowardsWraparound.silence }}
+              silence: {{ .Values.alertRules.PostgresqlTowardsWraparound.silence }}
+              {{- end }}
+            expr: towards_wraparound_percent{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'} > {{ .Values.alertRules.PostgresqlTowardsWraparound.threshold | default 80 }}
+            for: {{ .Values.alertRules.PostgresqlTowardsWraparound.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlTowardsWraparound.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}  
+    
+          {{- if .Values.alertRules.PostgresqlSequentialScans.enable }}
+          - alert: PostgresqlSequentialScans
+            annotations:
+              message: 'The number of sequential scans is greater than {{ .Values.alertRules.PostgresqlSequentialScans.threshold | default 10 }}, over last 5 minutes. current_value={{ `{{ printf "%.0f" $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}}, schemaname: {{`{{ $labels.schemaname }}`}}, relname: {{`{{ $labels.relname }}`}})'
+              {{- if .Values.alertRules.PostgresqlSequentialScans.silence }}
+              silence: {{ .Values.alertRules.PostgresqlSequentialScans.silence }}
+              {{- end }}
+            expr: >-
+              increase(pg_stat_user_tables_seq_scan_count{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'
+                {{- if and .Values.alertRules.PostgresqlSequentialScans.parameters .Values.alertRules.PostgresqlSequentialScans.parameters.datname }}
+                ,datname=~"{{ .Values.alertRules.PostgresqlSequentialScans.parameters.datname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlSequentialScans.parameters .Values.alertRules.PostgresqlSequentialScans.parameters.schemaname }}
+                ,schemaname=~"{{ .Values.alertRules.PostgresqlSequentialScans.parameters.schemaname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlSequentialScans.parameters .Values.alertRules.PostgresqlSequentialScans.parameters.relname }}
+                ,relname=~"{{ .Values.alertRules.PostgresqlSequentialScans.parameters.relname }}"
+                {{- end }}
+              }[5m]) > {{ .Values.alertRules.PostgresqlSequentialScans.threshold | default 10 }}
+            for: {{ .Values.alertRules.PostgresqlSequentialScans.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlSequentialScans.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}  
+          {{- end }}
+    
+          {{- if .Values.alertRules.PostgresqlTableBloatSize.enable }}
+          - alert: PostgresqlTableBloatSize
+            annotations:
+              message: 'The size of dead tuples is greater than {{ .Values.alertRules.PostgresqlTableBloatSize.threshold | default 1024 }} MB. current_value={{ `{{ printf "%.0f" $value }}` }} MB. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}}, schemaname: {{`{{ $labels.schemaname }}`}}, relname: {{`{{ $labels.relname }}`}})'
+              {{- if .Values.alertRules.PostgresqlTableBloatSize.silence }}
+              silence: {{ .Values.alertRules.PostgresqlTableBloatSize.silence }}
+              {{- end }}
+            expr: >-
+              (pg_stat_user_tables_bloat_size{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'
+                {{- if and .Values.alertRules.PostgresqlTableBloatSize.parameters .Values.alertRules.PostgresqlTableBloatSize.parameters.datname }}
+                ,datname=~"{{ .Values.alertRules.PostgresqlTableBloatSize.parameters.datname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlTableBloatSize.parameters .Values.alertRules.PostgresqlTableBloatSize.parameters.schemaname }}
+                ,schemaname=~"{{ .Values.alertRules.PostgresqlTableBloatSize.parameters.schemaname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlTableBloatSize.parameters .Values.alertRules.PostgresqlTableBloatSize.parameters.relname }}
+                ,relname=~"{{ .Values.alertRules.PostgresqlTableBloatSize.parameters.relname }}"
+                {{- end }}
+              } and pg_stat_user_tables_bloat_is_replica == 0) / 1024 / 1024 > {{ .Values.alertRules.PostgresqlTableBloatSize.threshold | default 1024 }}
+            for: {{ .Values.alertRules.PostgresqlTableBloatSize.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlTableBloatSize.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}  
+          {{- end }}
+    
+          - alert: PostgresqlTableBloatRatio
+            annotations:
+              message: 'The ratio of dead tuples is greater than {{ .Values.alertRules.PostgresqlTableBloatRatio.threshold | default 80 }}%. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}}, schemaname: {{`{{ $labels.schemaname }}`}}, relname: {{`{{ $labels.relname }}`}})'
+              {{- if .Values.alertRules.PostgresqlTableBloatRatio.silence }}
+              silence: {{ .Values.alertRules.PostgresqlTableBloatRatio.silence }}
+              {{- end }}
+            expr: >-
+              (pg_stat_user_tables_bloat_ratio{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'
+                {{- if and .Values.alertRules.PostgresqlTableBloatRatio.parameters .Values.alertRules.PostgresqlTableBloatRatio.parameters.datname }}
+                ,datname=~"{{ .Values.alertRules.PostgresqlTableBloatRatio.parameters.datname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlTableBloatRatio.parameters .Values.alertRules.PostgresqlTableBloatRatio.parameters.schemaname }}
+                ,schemaname=~"{{ .Values.alertRules.PostgresqlTableBloatRatio.parameters.schemaname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlTableBloatRatio.parameters .Values.alertRules.PostgresqlTableBloatRatio.parameters.relname }}
+                ,relname=~"{{ .Values.alertRules.PostgresqlTableBloatRatio.parameters.relname }}"
+                {{- end }}
+              } and pg_stat_user_tables_bloat_is_replica == 0 and pg_stat_user_tables_bloat_size / 1024 / 1024 > {{ .Values.alertRules.PostgresqlTableBloatRatio.minBloatSize | default 1024 }}) > {{ .Values.alertRules.PostgresqlTableBloatRatio.threshold | default 80 }}
+            for: {{ .Values.alertRules.PostgresqlTableBloatRatio.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlTableBloatRatio.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
+          - alert: PostgresqlBlockedSessions
+            annotations:
+              message: 'The number of blocked sessions is greater than {{ .Values.alertRules.PostgresqlBlockedSessions.threshold | default 0 }}. current_value={{ `{{ printf "%.0f" $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}})'
+              {{- if .Values.alertRules.PostgresqlBlockedSessions.silence }}
+              silence: {{ .Values.alertRules.PostgresqlBlockedSessions.silence }}
+              {{- end }}
+            expr: >-
+              sum(pg_stat_activity_blocked_session_count{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'}) by (pod,datname)
+              > {{ .Values.alertRules.PostgresqlBlockedSessions.threshold | default 0 }}
+            for: {{ .Values.alertRules.PostgresqlBlockedSessions.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlBlockedSessions.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+    
+          {{- if .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.enable }}
+          - alert: PostgresqlTableStatisticsOutdatedCount
+            annotations:
+              message: 'The number of tables with outdated statistics is greater than {{ .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.threshold | default 4 }}, within the past 7 days. current_value={{ `{{ printf "%.0f" $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}})'
+              {{- if .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.silence }}
+              silence: {{ .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.silence }}
+              {{- end }}
+            expr: >-
+              sum(pg_stat_user_tables_outdated_count{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'} and pg_stat_user_tables_outdated_is_replica == 0) by (pod,datname)
+              > {{ .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.threshold | default 4 }}
+            for: {{ .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+          {{- end }}
+    
+          {{- if .Values.alertRules.PostgresqlTableDataChange.enable }}
+          - alert: PostgresqlTableDataChange
+            annotations:
+              message: 'Number of tables with data changes exceeds threshold of {{ .Values.alertRules.PostgresqlTableDataChange.threshold | default 10 }}%. Current value: {{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, datname: {{`{{ $labels.datname }}`}}, schemaname: {{`{{ $labels.schemaname }}`}}, relname: {{`{{ $labels.relname }}`}})'
+              {{- if .Values.alertRules.PostgresqlTableDataChange.silence }}
+              silence: {{ .Values.alertRules.PostgresqlTableDataChange.silence }}
+              {{- end }}
+            expr: >-
+              pg_stat_user_tables_data_change_data_change_rate{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-[0-9]'
+                {{- if and .Values.alertRules.PostgresqlTableDataChange.parameters .Values.alertRules.PostgresqlTableDataChange.parameters.datname }}
+                ,datname=~"{{ .Values.alertRules.PostgresqlTableDataChange.parameters.datname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlTableDataChange.parameters .Values.alertRules.PostgresqlTableDataChange.parameters.schemaname }}
+                ,schemaname=~"{{ .Values.alertRules.PostgresqlTableDataChange.parameters.schemaname }}"
+                {{- end }}
+                {{- if and .Values.alertRules.PostgresqlTableDataChange.parameters .Values.alertRules.PostgresqlTableDataChange.parameters.relname }}
+                ,relname=~"{{ .Values.alertRules.PostgresqlTableDataChange.parameters.relname }}"
+                {{- end }}
+              } * 100
+              > {{ .Values.alertRules.PostgresqlTableDataChange.threshold | default 10 }}
+            for: {{ .Values.alertRules.PostgresqlTableDataChange.interval | default "0" }}m
+            labels:
+              severity: {{ .Values.alertRules.PostgresqlTableDataChange.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }}
+          {{- end }}
+    
+    
+    
+      {{- if and (eq .Values.enableConnectionPooler true) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
       - name: Pgbouncer
         rules:
           - alert: PgbouncerExporterDown
             annotations:
               message: "Pgbouncer Exporter is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
-            expr: up{service='{{ .Globe.Name }}-pgbouncer'} == 0
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              {{- if .Values.alertRules.PgbouncerExporterDown.silence }}
+              silence: {{ .Values.alertRules.PgbouncerExporterDown.silence }}
               {{- end }}
+            expr: up{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'} == 0
+            for: {{ .Values.alertRules.PgbouncerExporterDown.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PgbouncerExporterDown.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
           - alert: PgbouncerDown
-            expr: pgbouncer_up{service='{{ .Globe.Name }}-pgbouncer'} == 0
-            for: 5m
+            expr: pgbouncer_up{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'} == 0 or kube_pod_container_status_running{container="connection-pooler", namespace='{{ .Globe.Namespace }}', pod=~"{{ .Globe.Name }}-pgbouncer.*"} == 0
+            for: {{ .Values.alertRules.PgbouncerDown.interval | default "5" }}m
             labels:
-              severity: critical
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
-              {{- end }}
+              severity: {{ .Values.alertRules.PgbouncerDown.alertLevel | default "critical" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
             annotations:
               message: "Pgbouncer instance is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
-          - alert: PgbouncerWorkingSetMemoryUsageHigh95
-            annotations:
-              message: 'The workingSet memory(include Active Pages in the File System Cache) usage of Pgbouncer has exceeded 95%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-            expr: sum(container_memory_working_set_bytes{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',endpoint!="",container="connection-pooler"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',resource="memory",container="connection-pooler"}) by (pod) > 95
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              {{- if .Values.alertRules.PgbouncerDown.silence }}
+              silence: {{ .Values.alertRules.PgbouncerDown.silence }}
               {{- end }}
-          - alert: PgbouncerRSSMemoryUsageHigh80
+    
+          - alert: PgbouncerWorkingSetMemoryUsageHigh
             annotations:
-              message: 'The rss memory usage of Pgbouncer has exceeded 80%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-            expr: sum(container_memory_rss{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',endpoint!="",container="connection-pooler"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',resource="memory",container="connection-pooler"}) by (pod) > 80
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              message: 'The workingSet memory(include Active Pages in the File System Cache) usage of Pgbouncer has exceeded {{ .Values.alertRules.PgbouncerWorkingSetMemoryUsageHigh.threshold | default 95 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PgbouncerWorkingSetMemoryUsageHigh.silence }}
+              silence: {{ .Values.alertRules.PgbouncerWorkingSetMemoryUsageHigh.silence }}
               {{- end }}
+            expr: sum(container_memory_working_set_bytes{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',endpoint!="",container="connection-pooler"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',resource="memory",container="connection-pooler"}) by (pod) > {{ .Values.alertRules.PgbouncerWorkingSetMemoryUsageHigh.threshold | default 95 }}
+            for: {{ .Values.alertRules.PgbouncerWorkingSetMemoryUsageHigh.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PgbouncerWorkingSetMemoryUsageHigh.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
+          - alert: PgbouncerRSSMemoryUsageHigh
+            annotations:
+              message: 'The rss memory usage of Pgbouncer has exceeded {{ .Values.alertRules.PgbouncerRSSMemoryUsageHigh.threshold | default 80 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PgbouncerRSSMemoryUsageHigh.silence }}
+              silence: {{ .Values.alertRules.PgbouncerRSSMemoryUsageHigh.silence }}
+              {{- end }}
+            expr: sum(container_memory_rss{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',endpoint!="",container="connection-pooler"}) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',resource="memory",container="connection-pooler"}) by (pod) > {{ .Values.alertRules.PgbouncerRSSMemoryUsageHigh.threshold | default 80 }}
+            for: {{ .Values.alertRules.PgbouncerRSSMemoryUsageHigh.interval | default "5" }}m
+            labels:
+              severity: {{ .Values.alertRules.PgbouncerRSSMemoryUsageHigh.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
           - alert: PgbouncerCpuUsageHigh
             annotations:
-              message: 'The cpu usage of Pgbouncer has exceeded 90%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
-            expr: sum(rate (container_cpu_usage_seconds_total{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',endpoint!="",container="connection-pooler"}[5m]) ) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',resource="cpu",container="connection-pooler"}) by (pod)  > 90
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
+              message: 'The cpu usage of Pgbouncer has exceeded {{ .Values.alertRules.PgbouncerCpuUsageHigh.threshold | default 90 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
+              {{- if .Values.alertRules.PgbouncerCpuUsageHigh.silence }}
+              silence: {{ .Values.alertRules.PgbouncerCpuUsageHigh.silence }}
               {{- end }}
-          - alert: PgbouncerConnectionsHigh80
-            expr: sum by (service,database,pod) (pgbouncer_databases_current_connections{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) / sum by (service,database,pod) (pgbouncer_databases_pool_size{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) * 100 > 80
-            for: 5m
+            expr: sum(rate (container_cpu_usage_seconds_total{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',endpoint!="",container="connection-pooler"}[5m]) ) by (pod) * 100 / sum(kube_pod_container_resource_requests{namespace='{{ .Globe.Namespace }}',pod=~'{{ .Globe.Name }}-pgbouncer.*',resource="cpu",container="connection-pooler"}) by (pod)  > {{ .Values.alertRules.PgbouncerCpuUsageHigh.threshold | default 90 }}
+            for: {{ .Values.alertRules.PgbouncerCpuUsageHigh.interval | default "5" }}m
             labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
-              {{- end }}
-            annotations:
-              message: 'Pgbouncer instance has too many connections, exceeding 80% of the Pool Size. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'
-          - alert: PgbouncerConnectionsHigh100
-            expr: sum by (service,database,pod) (pgbouncer_databases_current_connections{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) / sum by (service,database,pod) (pgbouncer_databases_pool_size{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'}) * 100 > 100
-            for: 5m
-            labels:
-              severity: warning
-              project: zeus
-              subject: middleware
-              {{- with .Values.labels }}
-              {{- toYaml . | nindent 8 }}
-              {{- end }}
-            annotations:
-              message: 'Pgbouncer instance has too many connections (> 100%), exceeding 100% of the Pool Size, and has started using the Reserve Pool. current_value={{ `{{ printf "%.0f" $value }}` }}%. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.database }}`}})'
+              severity: {{ .Values.alertRules.PgbouncerCpuUsageHigh.alertLevel | default "warning" }}
+              middleware: postgresql
+              namespace: {{ .Globe.Namespace }}
+              service: {{ .Globe.Name }}
+              {{- if .Values.clusterId }}
+              clusterId: {{ .Values.clusterId }}
+              {{- end }} 
+    
+      {{- end }}
+    
+    {{- if .Values.customAlertRules }}
+      - name: custom-alert-rules
+        rules:
+        {{ $namespace := .Release.Namespace }}
+        {{- if .Values.customAlertRules }}
+        {{- range $name, $rule := .Values.customAlertRules }}
+        - alert: {{ $name }}
+          expr: {{ $rule.alertExpr }}
+          for: {{ $rule.interval | default "5" }}m
+          labels:
+            severity: {{ $rule.alertLevel | default "warning" }}
+            middleware: postgresql
+            namespace: {{ $namespace }}
+            service: {{ .Globe.Name }}
+            {{- if $.Values.clusterId }}
+            clusterId: {{ $.Values.clusterId }}
+            {{- end }}
+          annotations:
+            message: '{{ $rule.alertText }}'
+             {{- if $rule.silence }}
+            silence: {{ $rule.silence }}
+            {{- end }}
+        {{- end }}
+        {{- end }}
+    
+    {{- end }}
+    {{- end }}

@@ -1,0 +1,504 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareConfiguration
+metadata:
+  name: postgresql-elastic-alert
+spec:
+  template: |
+    {{/*
+    定义默认elasticAlert
+    Alert Type	Template name	Description	Template Source	Probe dependency	Medium alerts thresholds (MINOR)	High alerts thresholds (MAJOR)	Monitoring Cycle (min)	History Retention (Days)
+    Server	Data Corrupted XX001	The number of Data Corrupted Error in the logfile on server M in last X hours is greater than the value of the threshold. 	Custom alert + PEM probes	server_logs	0.2	0.3	5	30
+    Server	Deadlock Detected 40P01	The number of deadlocks in the logfile on server M in last X hours is greater than the value of the threshold.	Custom alert + PEM probes	server_logs	10	20	10	30
+    Server	Failed login 28000	The number of Failed login Error in the logfile on server M in last X hours is greater than the value of the threshold. 	Custom alert + PEM probes	server_logs	5	10	30	30
+    Server	Insufficient Resources 53000	The number of Insufficient Resources Error in the logfile on server M in last X hours is greater than the value of the threshold. 	Custom alert + PEM probes	server_logs	0.2	0.3	10	30
+    Server	Internal Error XX000	The number of Internal Error in the logfile on server M in last X hours is greater than the value of the threshold. 	Custom alert + PEM probes	server_logs	10	20	5	30
+    Server	Out of Memory 53200	The number of Out of Memory Error in the logfile on server M in last X hours is greater than the value of the threshold. 	Custom alert + PEM probes	server_logs	0.2	0.3	5	30
+    */}}
+    
+    {{ define "filter.or" }}
+      - bool:
+          should:
+            - term:
+                {{ .key }}.keyword: {{ .value }}
+            - term:
+                {{ .key }}: {{ .value }}
+          minimum_should_match: 1
+    {{- end }}
+    
+    {{define "elasticAlert"}}
+    # Data Corrupted XX001
+    code_XX001_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "XX001" }}
+        {{ include "filter.or" $params }}
+      alertText: "Data Corrupted Error detected"
+    {{/*
+    code_XX001_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "XX001" }}
+        {{ include "filter.or" $params }}
+      alertText: "Data Corrupted Error detected"
+    */}}
+    # Deadlock Detected 40P01
+    code_40P01_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 10
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "40P01" }}
+        {{ include "filter.or" $params }}
+      alertText: "Deadlock Detected"
+    code_40P01_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 20
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "40P01" }}
+        {{ include "filter.or" $params }}
+      alertText: "Deadlock Detected"
+    
+    # Failed login 28000
+    code_28000_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 5
+      silence: 60
+      interval: 30
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "28000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Failed login detected"
+    code_28000_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 10
+      silence: 60
+      interval: 30
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "28000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Failed login detected"
+    
+    # Insufficient Resources 53000
+    code_53000_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 1
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "53000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Insufficient Resources Error detected"
+    {{/*
+    code_53000_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 1
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "53000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Insufficient Resources Error detected"
+    */}}
+    # Internal Error XX000
+    code_XX000_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 10
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "XX000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Internal Error detected"
+    code_XX000_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 20
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "XX000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Internal Error detected"
+    
+    # Out of Memory 53200
+    code_53200_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "53200" }}
+        {{ include "filter.or" $params }}
+      alertText: "Out of Memory Error detected"
+    {{/*
+    code_53200_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "53200" }}
+        {{ include "filter.or" $params }}
+      alertText: "Out of Memory Error detected"
+    */}}
+    # System Error 58000
+    code_58000_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "58000" }}
+        {{ include "filter.or" $params }}
+      alertText: "System Error detected"
+    {{/*
+    code_58000_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "58000" }}
+        {{ include "filter.or" $params }}
+      alertText: "System Error detected"
+    */}}
+    # I/O Error 58030
+    code_58030_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "58030" }}
+        {{ include "filter.or" $params }}
+      alertText: "I/O Error detected"
+    {{/*
+    code_58030_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 1
+      silence: 60
+      interval: 5
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "58030" }}
+        {{ include "filter.or" $params }}
+      alertText: "I/O Error detected"
+    */}}
+    # Index Corrupted XX002
+    code_XX002_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 1
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "XX002" }}
+        {{ include "filter.or" $params }}
+      alertText: "Index Corrupted Error detected"
+    {{/*
+    code_XX002_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 1
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "XX002" }}
+        {{ include "filter.or" $params }}
+      alertText: "Index Corrupted Error detected"
+    */}}
+    # PANIC in logfile
+    PANIC_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 3
+      silence: 60
+      interval: 60
+      filter:
+        {{- $params := dict "key" "error_severity" "value" "PANIC" }}
+        {{ include "filter.or" $params }}
+      alertText: "PANIC detected in logfile"
+    PANIC_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 5
+      silence: 60
+      interval: 60
+      filter:
+        {{- $params := dict "key" "error_severity" "value" "PANIC" }}
+        {{ include "filter.or" $params }}
+      alertText: "PANIC detected in logfile"
+    
+    # Number of ERRORS in the logfile
+    ERROR_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 15
+      silence: 60
+      interval: 30
+      filter:
+        {{- $params := dict "key" "error_severity" "value" "ERROR" }}
+        {{ include "filter.or" $params }}
+      alertText: "High number of ERRORS detected in logfile"
+    ERROR_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 30
+      silence: 60
+      interval: 30
+      filter:
+        {{- $params := dict "key" "error_severity" "value" "ERROR" }}
+        {{ include "filter.or" $params }}
+      alertText: "High number of ERRORS detected in logfile"
+    
+    # Snapshot too old 72000
+    code_72000_medium:
+      type: frequency
+      alertLevel: warning
+      threshold: 1
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "72000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Snapshot too old error detected"
+    code_72000_high:
+      type: frequency
+      alertLevel: critical
+      threshold: 1
+      silence: 60
+      interval: 10
+      filter:
+        {{- $params := dict "key" "sql_state_code" "value" "72000" }}
+        {{ include "filter.or" $params }}
+      alertText: "Snapshot too old error detected"
+    {{- end }}
+    
+    {{- define "elasticAlert.alertTextArgs" -}}
+    - "k8s_pod_namespace"
+    - "middleware_name"
+    - "k8s_pod"
+    {{- end -}}
+    
+    {{- define "elasticAlert.alertTextObject"  -}}
+    (Namespace: {0}, ServiceName: {1}, Pod: {2})
+    {{- end -}}
+    
+    {{- define "elasticAlert.filter" -}}
+    - term:
+        middleware_name.keyword: {{ .releaseName }}
+    - term:
+        k8s_pod_namespace: {{ .releaseNamespace }}
+    
+    {{- end -}}
+    
+    {{/* 自定义配置的定义 */}}
+    {{- define "elasticAlert.customRule" -}}
+    {{- $customRules := .customRule -}}
+    {{- $releaseName := .releaseName -}}
+    {{- $releaseNamespace := .releaseNamespace -}}
+    {{- $clusterId := .clusterId -}}
+    {{- $chartName := .chartName -}}
+    {{- range $name, $rule := $customRules }}
+    {{ $name }}:
+      alertmanager_alertname: {{ $name }}
+      index: {{ $rule.index | default "middlewarelogstash*" }}
+      timeframe:
+        minutes: {{ $rule.interval | default "5" }}
+      {{- if eq $rule.type "frequency" }}
+      # frequency
+      type: frequency
+      num_events: {{ $rule.threshold | default "10" }}
+      filter:
+        {{ $d := dict "releaseName" $releaseName "releaseNamespace" $releaseNamespace }}
+        {{ include "elasticAlert.filter" $d | nindent 4 }}
+        {{- if $rule.filter }}
+        {{- toYaml $rule.filter | nindent 4 }}
+        {{- end }}
+      {{- else if eq $rule.type "blacklist" }}
+    
+      # blacklist
+      type: blacklist
+      include: ["{{ $rule.compare_key }}"]
+      compare_key: {{ $rule.compare_key }}
+      blacklist:
+        {{- toYaml $rule.blacklist | nindent 4 }}
+      filter:
+        {{ include "elasticAlert.filter" $ | nindent 4 }}
+        {{- if $rule.filter }}
+        {{- toYaml $rule.filter | nindent 4 }}
+        {{- end }}
+    
+      {{- else }}
+      # any
+      type: any
+      filter:
+        {{ include "elasticAlert.filter" $ | nindent 4 }}
+        {{- if $rule.filter }}
+        {{- toYaml $rule.filter | nindent 4 }}
+        {{- end }}
+      {{- end }}
+    
+      # alertmanager_annotations
+      alertmanager_annotations:
+        severity: {{ $rule.alertLevel | default "warning" }}
+        silence: "{{ $rule.silence | default 10 }}"
+    
+      # alertTextArgs
+      alert_text_args:
+        {{ include "elasticAlert.alertTextArgs" $ | nindent 4 }}
+        {{- if $rule.alertTextArgs }}
+        {{- toYaml $rule.alertTextArgs | nindent 4 }}
+        {{- end }}
+    
+      alert_text: "{{ $rule.alertText | default $name }} {{ include "elasticAlert.alertTextObject" $ }}"
+      alert:
+      - alertmanager
+      alert_text_type: alert_text_only
+      alertmanager_hosts:
+        -  "http://alertmanager-elastalert.monitoring:9093"
+    
+      alertmanager_labels:
+        source: {{ $name }}
+        alert_name: {{ $name }}
+        clusterId: {{ $clusterId | default "" }}
+        middleware: {{ $chartName }}
+    
+      alertmanager_fields:
+        namespace: k8s_pod_namespace
+        middleware_name: middleware_name
+        pod: k8s_pod
+    
+    {{- end }}
+    {{- end -}}
+    
+    {{/* 将默认配置与 values.yaml 中的配置进行合并 */}}
+    {{- define "elasticAlert.merge" -}}
+    {{- $elasticAlertValues := .rule }}
+    {{- $defaultConfig := include "elasticAlert" . | fromYaml -}}
+    {{- $valuesConfig := $elasticAlertValues | default dict -}}
+    {{- $result := dict -}}
+    
+    {{- range $ruleName, $defaultRule := $defaultConfig -}}
+      {{- $userRule := dict -}}
+      {{- if hasKey $valuesConfig $ruleName -}}
+        {{- $userRule = index $valuesConfig $ruleName -}}
+      {{- end -}}
+      {{- $mergedRule := deepCopy $defaultRule -}}
+      {{- range $key, $value := $userRule -}}
+        {{- $_ := set $mergedRule $key $value -}}
+      {{- end -}}
+      {{- $_ := set $result $ruleName $mergedRule -}}
+    {{- end -}}
+    
+    {{- range $ruleName, $userRule := $valuesConfig -}}
+      {{- if not (hasKey $defaultConfig $ruleName) -}}
+        {{- $_ := set $result $ruleName $userRule -}}
+      {{- end -}}
+    {{- end -}}
+    
+    {{- toYaml $result -}}
+    {{- end -}}
+    
+    {{/* 最终的配置 */}}
+    {{ define "elasticAlertConfig" }}
+    {{- $releaseName := .releaseName }}
+    {{- $releaseNamespace := .releaseNamespace }}
+    {{- $rule := .rule }}
+    {{- $customRule := .customRule }}
+    {{- $clusterId := .clusterId }}
+    {{- $chartName := .chartName }}
+    {{/* 直接使用customRule生成配置 */}}
+    {{- $d := dict "customRule"  $customRule  "releaseName" $releaseName "releaseNamespace" $releaseNamespace "clusterId" $clusterId "chartName" $chartName }}
+    
+    {{- $customElasticAlert := include "elasticAlert.customRule" $d | fromYaml }}
+    {{- range $name, $rule := $customElasticAlert}}
+      {{ $releaseNamespace }}_{{ $releaseName }}_custom_elasticAlert_{{ $name }}.yaml: |
+        {{- range $key, $value := $rule }}
+        {{- if eq $key "alert_text" }}
+        {{ $key }}: "{{ $value }}"
+        {{- else }}
+        {{- $valueType := kindOf $value }}
+        {{- if or (eq $valueType "map") (eq $valueType "slice") }}
+        {{ $key }}:
+    {{ $value | toYaml | indent 6 }}
+        {{- else }}
+        {{ $key }}: {{ $value | toYaml | trim }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
+    {{- end }}
+    
+    
+    
+    {{/* 使用 elasticAlert.merge 模板合并默认配置和 values.yaml 中的配置 */}}
+    {{- $d := dict "rule"  $rule  "releaseName" $releaseName "releaseNamespace" $releaseNamespace "clusterId" $clusterId "chartName" $chartName }}
+    {{- $defaultElasticAlert := include "elasticAlert.merge" $d | fromYaml }}
+    {{/* 再将合并后的defaultElasticAlert， 作为customRule传入elasticAlert.customRule */}}
+    {{- $d := dict "customRule"  $defaultElasticAlert "releaseName" $releaseName "releaseNamespace" $releaseNamespace "clusterId" $clusterId "chartName" $chartName }}
+    {{- $elasticAlert :=  include "elasticAlert.customRule" $d | fromYaml}}
+    {{- range $name, $rule := $elasticAlert}}
+      {{ $releaseNamespace  }}_{{ $releaseName }}_elasticAlert_{{ $name }}.yaml: |
+        {{- range $key, $value := $rule }}
+        {{- if eq $key "alert_text" }}
+        {{ $key }}: "{{ $value }}"
+        {{- else }}
+        {{- $valueType := kindOf $value }}
+        {{- if or (eq $valueType "map") (eq $valueType "slice") }}
+        {{ $key }}:
+    {{ $value | toYaml | indent 6 }}
+        {{- else }}
+        {{ $key }}: {{ $value | toYaml | trim }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
+    {{- end }}
+    
+    {{- end }}
+    
+    {{ $pgfullname := .Globe.Name }}
+    apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: {{ $pgfullname }}-alertrule
+      labels:
+        elastalert_rule: "1"
+    data:
+      {{/*将所有变量以参数的形式传递到common中进行渲染*/}}
+      {{- $d := dict
+      "releaseName"  $pgfullname
+      "releaseNamespace" $.Globe.Namespace
+      "chartName" postgresql
+      "rule" $.Values.common.elasticAlert
+      "customRule" $.Values.common.customElasticAlert
+      "clusterId" $.Values.clusterId}}
+      {{include "elasticAlertConfig" $d | nindent 2 }}
+    
+    {{/*导入common中的prehook用作校验规则配置格式*/}}
+    {{/*
+    {{- $d := dict "releaseName"  $pgfullname "releaseNamespace" $.Globe.Namespace "rule" $.Values.common.elasticAlert "customRule" $.Values.common.customElasticAlert "repository" $.Values.image.repository "tag" "2.3.0"}}
+    {{include "elasticAlertPrehook" $d }}
+    */}}

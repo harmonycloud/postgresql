@@ -57,8 +57,8 @@ spec:
       exposed: true
   parameters:
     archiveCommandMsg: "if [ $(cat /home/postgres/postgres.yml | grep '{{`{{`}}pg_name{{`}}`}}-' | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{`{{`}}archive_path{{`}}`}} && mkdir -p {{`{{`}}archive_path{{`}}`}}/archive_status ; find {{`{{`}}archive_path{{`}}`}} -type f {{`{{`}}archive_retention_time{{`}}`}} -exec rm -f {} \\;;cp %p {{`{{`}}archive_path{{`}}`}}/%f);else /bin/true; fi"
-    dockerImage: "{{ .Necessary.repository }}/spilo:v1.3.0"
-    exporterImage: "{{ .Necessary.repository }}/postgres-exporter:v0.10.1"
+    dockerImage: "{{ .Necessary.repository }}/spilo:v1.5.0-spilo"
+    exporterImage: "{{ .Necessary.repository }}/postgres-exporter:v0.17.1-1.0.0-exporter"
     imagePullPolicy: IfNotPresent
     teamId: harmonycloud
     enableHostNetwork: false
@@ -187,9 +187,12 @@ spec:
     logicalBackupSchedule: "*/10 * * * *"
     enableConnectionPooler: false
     enableReplicaConnectionPooler: false
+    enableReadinessProbe: true
     monitor:
       enableAlert: true
       enableExporter: true
+      exporterEnv:
+        ARGS: --extend.query-path=/home/queries.yaml --auto-discover-databases --no-collector.stat_user_tables
       exporterResource:
         exporter_default_cpu_limit: 100m
         exporter_default_cpu_request: 100m
@@ -277,3 +280,56 @@ spec:
         enableReplicaConnectionPooler: false
     - name: postgresql-alertrule
       values: {}
+    - name: postgresql-elastic-alert
+      values:
+        common:
+          #clusterId: "default--dev-125"
+          elasticAlert:
+            code_28000_medium: {}
+            code_28000_high: {}
+          customElasticAlert: {}
+            # # 案例：失败登录报警
+            # # 报警INFO:elastalert:test alert (Namespace: konghui, ServiceName: pg-test-postgresql, Pod: pg-test-postgresql-0)
+            # custom_frequency_alert:
+            #   alertLevel: warning
+            #   index: middlewarelogstash*
+            #   threshold: 1
+            #   silence: 10
+            #   interval: 60
+            #   type: frequency
+            #   filter:
+            #     - term:
+            #         sql_state_code: "28000"
+            #   # 自定义报警内容，后面省略
+            #   alertTextArgs: [sql_state_code]
+            #   alertText: "test alert"
+
+            # # 案例：错误码黑名单报警, 报警信息如下
+            # # 报警INFO:elastalert:Failed login detected 1 times, (Namespace: konghui, ServiceName: pg-test-postgresql, Pod: pg-test-postgresql-0)
+            # custom_blacklist_alert:
+            #   alertLevel: warning
+            #   index: middlewarelogstash*
+            #   type: blacklist
+            #   silence: 10
+            #   interval: 60
+            #   compare_key: sql_state_code
+            #   blacklist:
+            #     - "00000"
+            #     - "57P01"
+            #     - "28000"
+            #   alertTextArgs: [sql_state_code]
+            #   alertText: "err_code: {3}"
+
+            # # 案例：pg下线报警
+            # # 报警INFO:elastalert:pg has shutdown, message: 2025-05-30 14:32:28.957 CST,,,86,,6838268c.56,2,,2025-05-29 17:19:08 CST,3/0,0,LOG,00000,"pg_cron scheduler shutting down",,,,,,,,,"","pg_cron launcher",,-5280970146734079043 (Namespace: konghui, ServiceName: pg-test-postgresql, Pod: pg-test-postgresql-0)
+            # custom_any_alert:
+            #   alertLevel: warning
+            #   index: middlewarelogstash*
+            #   silence: 10
+            #   interval: 60
+            #   type: any
+            #   filter:
+            #     - query_string:
+            #         query: "message:shut down"
+            #   alertTextArgs: [message]
+          #   alertText: "pg has shutdown, message: {3}"

@@ -253,7 +253,7 @@ spec:
       template:
         metadata:
           annotations:
-            checksum/config: f76a57ae0f5a93caf9e099340f4fbdc234d8b6ee81765814bb497c341cbfb68b
+            checksum/config: 9c09a5f61df94a273d78c065ec5c7dcb3c08f9e9cbb6170ab3057bd2d0a3756b
           labels:
             app.kubernetes.io/name: postgresql-operator
             app.kubernetes.io/instance: "{{ .Globe.Name }}"
@@ -264,7 +264,7 @@ spec:
                 - --lease-lock-name={{ .Globe.Name }}-postgresql-operator
                 - --lease-lock-namespace={{ .Globe.Namespace }}
               name: postgresql-operator
-              image: '{{ if ne .Globe.repository "" }}{{ .Globe.repository }}/{{ end }}{{ .Globe.project }}/postgres-operator:v1.7.1-2.5.1'
+              image: '{{ if ne .Globe.repository "" }}{{ .Globe.repository }}/{{ end }}{{ .Globe.project }}/postgres-operator:v1.7.1-2.8.2'
               imagePullPolicy: IfNotPresent
               env:
                 - name: POSTGRES_OPERATOR_CONFIGURATION_OBJECT
@@ -647,4 +647,4 @@ spec:
           exporter_default_memory_limit: 128Mi
         exporter:
           name: postgres-exporter
-          version: v0.10.1
+          version: v0.17.1-1.0.0-exporter

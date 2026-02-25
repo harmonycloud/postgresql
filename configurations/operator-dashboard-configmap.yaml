@@ -28,2298 +28,12 @@ spec:
               }
             ]
           },
-          "description": "A visual representation of Prometheus metrics collected from PgBouncer servers.",
-          "editable": true,
-          "gnetId": 14022,
-          "graphTooltip": 0,
-          "id": 228,
-          "iteration": 1730086293200,
-          "links": [],
-          "panels": [
-            {
-              "collapsed": false,
-              "datasource": null,
-              "gridPos": {
-                "h": 1,
-                "w": 24,
-                "x": 0,
-                "y": 0
-              },
-              "id": 21,
-              "panels": [],
-              "title": "Gereral",
-              "type": "row"
-            },
-            {
-              "datasource": null,
-              "description": "Pgbouncer's runtime status",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "mappings": [
-                    {
-                      "from": "",
-                      "id": 1,
-                      "text": "UP",
-                      "to": "",
-                      "type": 1,
-                      "value": "1"
-                    },
-                    {
-                      "from": "",
-                      "id": 2,
-                      "text": "Down",
-                      "to": "",
-                      "type": 1,
-                      "value": "0"
-                    },
-                    {
-                      "from": "",
-                      "id": 3,
-                      "text": "Down",
-                      "to": "",
-                      "type": 1,
-                      "value": "No data"
-                    }
-                  ],
-                  "noValue": "Down",
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "red",
-                        "value": null
-                      },
-                      {
-                        "color": "red",
-                        "value": 0
-                      },
-                      {
-                        "color": "green",
-                        "value": 1
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 3,
-                "w": 3,
-                "x": 0,
-                "y": 1
-              },
-              "id": 29,
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "mean"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "auto"
-              },
-              "pluginVersion": "7.3.5",
-              "targets": [
-                {
-                  "expr": "pgbouncer_up{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}",
-                  "instant": true,
-                  "interval": "",
-                  "legendFormat": "",
-                  "refId": "A"
-                }
-              ],
-              "timeFrom": null,
-              "timeShift": null,
-              "title": "Status",
-              "type": "stat"
-            },
-            {
-              "datasource": null,
-              "description": "Maximum number of server connections",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  },
-                  "unit": "dateTimeFromNow"
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 3,
-                "w": 3,
-                "x": 3,
-                "y": 1
-              },
-              "id": 23,
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "auto"
-              },
-              "pluginVersion": "7.3.5",
-              "targets": [
-                {
-                  "expr": "process_start_time_seconds{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"} * 1000",
-                  "instant": true,
-                  "interval": "",
-                  "legendFormat": "",
-                  "refId": "A"
-                }
-              ],
-              "timeFrom": null,
-              "timeShift": null,
-              "title": "Start Time",
-              "type": "stat"
-            },
-            {
-              "datasource": null,
-              "description": "Maximum number of server connections",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  },
-                  "unit": "short"
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 3,
-                "w": 3,
-                "x": 6,
-                "y": 1
-              },
-              "id": 62,
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "lastNotNull"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "auto"
-              },
-              "pluginVersion": "7.3.5",
-              "targets": [
-                {
-                  "expr": "avg by (namespace, service, database) (avg_over_time(pgbouncer_databases_pool_size{namespace=\"$namespace\",service=\"$service\",database=\"$db\"}[$__range]))",
-                  "format": "time_series",
-                  "instant": true,
-                  "interval": "",
-                  "intervalFactor": 1,
-                  "legendFormat": "",
-                  "refId": "A"
-                }
-              ],
-              "timeFrom": null,
-              "timeShift": null,
-              "title": "Pool Size",
-              "type": "stat"
-            },
-            {
-              "datasource": null,
-              "description": "Maximum number of additional connections for this database",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 3,
-                "w": 3,
-                "x": 9,
-                "y": 1
-              },
-              "id": 25,
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "mean"
-                  ],
-                  "fields": "",
-                  "values": true
-                },
-                "textMode": "auto"
-              },
-              "pluginVersion": "7.3.5",
-              "targets": [
-                {
-                  "expr": "avg by (namespace, service, database) (avg_over_time(pgbouncer_databases_reserve_pool{namespace=\"$namespace\",service=\"$service\",database=\"$db\"}[$__range]))",
-                  "instant": true,
-                  "interval": "",
-                  "legendFormat": "",
-                  "refId": "A"
-                }
-              ],
-              "timeFrom": null,
-              "timeShift": null,
-              "title": "Reserve Pool",
-              "type": "stat"
-            },
-            {
-              "datasource": null,
-              "description": "Maximum number of allowed connections for this database",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 3,
-                "w": 3,
-                "x": 12,
-                "y": 1
-              },
-              "id": 27,
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "mean"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "auto"
-              },
-              "pluginVersion": "7.3.5",
-              "targets": [
-                {
-                  "expr": "avg by (namespace, service, database) (avg_over_time(pgbouncer_databases_max_connections{namespace=\"$namespace\",service=\"$service\",database=\"$db\"}[$__range]))",
-                  "instant": true,
-                  "interval": "",
-                  "legendFormat": "",
-                  "refId": "A"
-                }
-              ],
-              "timeFrom": null,
-              "timeShift": null,
-              "title": "Max Connections",
-              "type": "stat"
-            },
-            {
-              "datasource": null,
-              "description": "Config maximum number of client connections",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {
-                    "align": null,
-                    "filterable": false
-                  },
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 3,
-                "w": 3,
-                "x": 15,
-                "y": 1
-              },
-              "id": 31,
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "mean"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "auto"
-              },
-              "pluginVersion": "7.3.5",
-              "targets": [
-                {
-                  "expr": "pgbouncer_config_max_client_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}",
-                  "instant": true,
-                  "interval": "",
-                  "legendFormat": "",
-                  "refId": "A"
-                }
-              ],
-              "timeFrom": null,
-              "timeShift": null,
-              "title": "Max Client Connections",
-              "type": "stat"
-            },
-            {
-              "datasource": null,
-              "description": "Config maximum number of server connections per user",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "mappings": [],
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": null
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
-                      }
-                    ]
-                  }
-                },
-                "overrides": []
-              },
-              "gridPos": {
-                "h": 3,
-                "w": 3,
-                "x": 18,
-                "y": 1
-              },
-              "id": 33,
-              "options": {
-                "colorMode": "value",
-                "graphMode": "area",
-                "justifyMode": "auto",
-                "orientation": "auto",
-                "reduceOptions": {
-                  "calcs": [
-                    "mean"
-                  ],
-                  "fields": "",
-                  "values": false
-                },
-                "textMode": "auto"
-              },
-              "pluginVersion": "7.3.5",
-              "targets": [
-                {
-                  "expr": "pgbouncer_config_max_user_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}",
-                  "instant": true,
-                  "interval": "",
-                  "legendFormat": "",
-                  "refId": "A"
-                }
-              ],
-              "timeFrom": null,
-              "timeShift": null,
-              "title": "Max User Connections",
-              "type": "stat"
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "The percentage of requested cpu resources that are actually being used by the Pgbouncer Pod.",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 1,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 0,
-                "y": 4
-              },
-              "hiddenSeries": false,
-              "id": 51,
-              "legend": {
-                "avg": false,
-                "current": false,
-                "max": false,
-                "min": false,
-                "show": true,
-                "total": false,
-                "values": false
-              },
-              "lines": true,
-              "linewidth": 1,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "sum(rate (container_cpu_usage_seconds_total{namespace=\"$namespace\",pod=\"$pod\",endpoint!=\"\",container!=\"\"}[5m]) ) by (pod) / sum(kube_pod_container_resource_requests{namespace=\"$namespace\",pod=\"$pod\",resource=\"cpu\"}) by (pod)  * 100",
-                  "interval": "",
-                  "legendFormat": "CPU  Usage",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "CPU Usage(%)",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "The percentage of requested memory resources that are actually being used by the pgbouncer pod.",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 1,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 12,
-                "y": 4
-              },
-              "hiddenSeries": false,
-              "id": 53,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 1,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "sum(container_memory_working_set_bytes{namespace=\"$namespace\",pod=\"$pod\",endpoint!=\"\",container!=\"\"}) by (pod) / sum(kube_pod_container_resource_requests{namespace=\"$namespace\",pod=\"$pod\",resource=\"memory\"}) by (pod) * 100",
-                  "interval": "",
-                  "legendFormat": "WorkingSet Mem(include Active Pages in the File System Cache)",
-                  "refId": "A"
-                },
-                {
-                  "expr": "sum(container_memory_rss{namespace=\"$namespace\",pod=\"$pod\",endpoint!=\"\",container!=\"\"}) by (pod) / sum(kube_pod_container_resource_requests{namespace=\"$namespace\",pod=\"$pod\",resource=\"memory\"}) by (pod) * 100",
-                  "interval": "",
-                  "legendFormat": "Rss Mem",
-                  "refId": "B"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Memory Usage(%)",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {
-                "Stats received bytes total": "#3333ff",
-                "Stats sent bytes total": "#00aa00"
-              },
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": "$datasource",
-              "description": "Network Traffic Received by PgBouncer Pod, shown as bytes\n",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 3,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 9,
-                "w": 24,
-                "x": 0,
-                "y": 12
-              },
-              "hiddenSeries": false,
-              "id": 14,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "hideEmpty": true,
-                "hideZero": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "links": [],
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 5,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [
-                {
-                  "alias": "/.*sent.*/",
-                  "transform": "negative-Y"
-                }
-              ],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "irate(container_network_receive_bytes_total{namespace=\"$namespace\",pod=\"$pod\"}[5m])",
-                  "format": "time_series",
-                  "hide": false,
-                  "interval": "",
-                  "intervalFactor": 1,
-                  "legendFormat": "Network Receive",
-                  "refId": "B"
-                },
-                {
-                  "expr": "irate(container_network_transmit_bytes_total{namespace=\"$namespace\",pod=\"$pod\"}[5m])",
-                  "format": "time_series",
-                  "interval": "",
-                  "intervalFactor": 1,
-                  "legendFormat": "Network Transmit",
-                  "refId": "C"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Network(Pod)",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "bytes",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": false
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Current number of connections for this database",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 0,
-                "y": 21
-              },
-              "hiddenSeries": false,
-              "id": 37,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_databases_current_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "instant": false,
-                  "interval": "",
-                  "legendFormat": "Database current connections",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Current Connections",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Client connections linked to server connection and able to process queries, shown as connection",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 6,
-                "x": 12,
-                "y": 21
-              },
-              "hiddenSeries": false,
-              "id": 35,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "hideEmpty": true,
-                "hideZero": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_pools_client_active_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "interval": "",
-                  "legendFormat": "User: {{`{{`}}user{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Client Active Connections ",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Client connections waiting on a server connection, shown as connection",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 6,
-                "x": 18,
-                "y": 21
-              },
-              "hiddenSeries": false,
-              "id": 49,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_pools_client_waiting_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "interval": "",
-                  "legendFormat": "User: {{`{{`}}user{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Client Waiting Connections",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Server connections linked to a client connection, shown as connection",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 0,
-                "y": 29
-              },
-              "hiddenSeries": false,
-              "id": 43,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_pools_server_active_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "interval": "",
-                  "legendFormat": "User: {{`{{`}}user{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Server Active Connections",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Server connections idle more than server_check_delay, needing server_check_query, shown as connection",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 6,
-                "x": 12,
-                "y": 29
-              },
-              "hiddenSeries": false,
-              "id": 39,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_pools_server_used_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "interval": "",
-                  "legendFormat": "User: {{`{{`}}user{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Server Used Connections",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Server connections idle and ready for a client query, shown as connection",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 6,
-                "x": 18,
-                "y": 29
-              },
-              "hiddenSeries": false,
-              "id": 41,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_pools_server_idle_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "interval": "",
-                  "legendFormat": "User: {{`{{`}}user{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Server Idle Connections",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Server connections currently in the process of logging in, shown as connection",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 0,
-                "y": 37
-              },
-              "hiddenSeries": false,
-              "id": 47,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_pools_server_login_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "interval": "",
-                  "legendFormat": "User: {{`{{`}}user{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Server Login Connections",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Server connections currently running either server_reset_query or server_check_query, shown as connection",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {}
-                },
-                "overrides": []
-              },
-              "fill": 0,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 12,
-                "y": 37
-              },
-              "hiddenSeries": false,
-              "id": 45,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "pgbouncer_pools_server_testing_connections{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}",
-                  "interval": "",
-                  "legendFormat": "User: {{`{{`}}user{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Server Testing Connections",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": "$datasource",
-              "decimals": null,
-              "description": "Average time spent by pgbouncer when actively connected to PostgreSQL, executing queries",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "unit": "s"
-                },
-                "overrides": []
-              },
-              "fill": 2,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 10,
-                "w": 12,
-                "x": 0,
-                "y": 45
-              },
-              "hiddenSeries": false,
-              "id": 16,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "hideEmpty": true,
-                "hideZero": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 2,
-              "links": [],
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 5,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "irate(pgbouncer_stats_queries_duration_seconds_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}[5m]) / irate(pgbouncer_stats_queries_pooled_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}[5m])",
-                  "format": "time_series",
-                  "interval": "",
-                  "intervalFactor": 1,
-                  "legendFormat": "Average query time",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Average Query Time",
-              "tooltip": {
-                "shared": true,
-                "sort": 2,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "s",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": false
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Total number of SQL queries pooled",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "unit": "short"
-                },
-                "overrides": []
-              },
-              "fill": 1,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 10,
-                "w": 12,
-                "x": 12,
-                "y": 45
-              },
-              "hiddenSeries": false,
-              "id": 57,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 1,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "irate(pgbouncer_stats_queries_pooled_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Total queries",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Total Queries",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Average time spent by pgbouncer when connected to PostgreSQL in a transaction, either idle in transaction or executing queries",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "unit": "s"
-                },
-                "overrides": []
-              },
-              "fill": 1,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 10,
-                "w": 12,
-                "x": 0,
-                "y": 55
-              },
-              "hiddenSeries": false,
-              "id": 55,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 1,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "irate(pgbouncer_stats_server_in_transaction_seconds_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}[5m]) / irate(pgbouncer_stats_sql_transactions_pooled_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Average transaction time",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Average Transaction Time",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "s",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Total number of SQL transactions pooled",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "unit": "short"
-                },
-                "overrides": []
-              },
-              "fill": 1,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 10,
-                "w": 12,
-                "x": 12,
-                "y": 55
-              },
-              "hiddenSeries": false,
-              "id": 59,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 1,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "irate(pgbouncer_stats_sql_transactions_pooled_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Total transactions",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Total Transactions",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": null,
-              "description": "Total time spent by clients waiting for a server in seconds",
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "unit": "s"
-                },
-                "overrides": []
-              },
-              "fill": 1,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 8,
-                "w": 12,
-                "x": 0,
-                "y": 65
-              },
-              "hiddenSeries": false,
-              "id": 61,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": true,
-                "min": true,
-                "show": true,
-                "total": false,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 1,
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 2,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "expr": "irate(pgbouncer_stats_client_wait_seconds_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database=\"$db\"}[5m])",
-                  "interval": "",
-                  "legendFormat": "Total waiting time",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Total Waiting Time",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "s",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            }
-          ],
-          "refresh": "5s",
-          "schemaVersion": 26,
-          "style": "dark",
-          "tags": [],
-          "templating": {
-            "list": [
-              {
-                "allValue": null,
-                "current": {
-                  "selected": false,
-                  "text": "All",
-                  "value": "$__all"
-                },
-                "datasource": "Prometheus",
-                "definition": "",
-                "error": null,
-                "hide": 2,
-                "includeAll": true,
-                "label": "Host",
-                "multi": true,
-                "name": "host",
-                "options": [],
-                "query": "label_values(pgbouncer_up, instance)",
-                "refresh": 1,
-                "regex": "/([^:]+):.*/",
-                "skipUrlSync": false,
-                "sort": 1,
-                "tagValuesQuery": "",
-                "tags": [],
-                "tagsQuery": "",
-                "type": "query",
-                "useTags": false
-              },
-              {
-                "allValue": null,
-                "current": {
-                  "selected": false,
-                  "text": "default",
-                  "value": "default"
-                },
-                "datasource": "Prometheus",
-                "definition": "label_values(pgbouncer_up, namespace)",
-                "error": null,
-                "hide": 0,
-                "includeAll": true,
-                "label": "Namespace",
-                "multi": true,
-                "name": "namespace",
-                "options": [],
-                "query": "label_values(pgbouncer_up, namespace)",
-                "refresh": 1,
-                "regex": "",
-                "skipUrlSync": false,
-                "sort": 1,
-                "tagValuesQuery": "",
-                "tags": [],
-                "tagsQuery": "",
-                "type": "query",
-                "useTags": false
-              },
-              {
-                "allValue": null,
-                "current": {
-                  "selected": false,
-                  "text": "pgbouncer-7-pgbouncer",
-                  "value": "pgbouncer-7-pgbouncer"
-                },
-                "datasource": "Prometheus",
-                "definition": "",
-                "error": null,
-                "hide": 0,
-                "includeAll": false,
-                "label": "Service",
-                "multi": false,
-                "name": "service",
-                "options": [],
-                "query": "label_values(pgbouncer_up, service)",
-                "refresh": 1,
-                "regex": "",
-                "skipUrlSync": false,
-                "sort": 1,
-                "tagValuesQuery": "",
-                "tags": [],
-                "tagsQuery": "",
-                "type": "query",
-                "useTags": false
-              },
-              {
-                "allValue": null,
-                "current": {
-                  "selected": false,
-                  "text": "pgbouncer-7-pgbouncer-5b74f65797-9jwjt",
-                  "value": "pgbouncer-7-pgbouncer-5b74f65797-9jwjt"
-                },
-                "datasource": "Prometheus",
-                "definition": "query_result(pgbouncer_up{namespace=\"$namespace\", service=\"$service\"})",
-                "error": null,
-                "hide": 0,
-                "includeAll": false,
-                "label": "Pod",
-                "multi": false,
-                "name": "pod",
-                "options": [],
-                "query": "query_result(pgbouncer_up{namespace=\"$namespace\", service=\"$service\"})",
-                "refresh": 1,
-                "regex": "/.*pod=\"([^\"]+).*/",
-                "skipUrlSync": false,
-                "sort": 1,
-                "tagValuesQuery": "",
-                "tags": [],
-                "tagsQuery": "",
-                "type": "query",
-                "useTags": false
-              },
-              {
-                "allValue": null,
-                "current": {
-                  "selected": false,
-                  "text": "pgbouncer",
-                  "value": "pgbouncer"
-                },
-                "datasource": "Prometheus",
-                "definition": "query_result(avg_over_time(pgbouncer_databases_pool_size{namespace=\"$namespace\",service=\"$service\"}[$__range]))",
-                "error": null,
-                "hide": 0,
-                "includeAll": false,
-                "label": "Database",
-                "multi": false,
-                "name": "db",
-                "options": [],
-                "query": "query_result(avg_over_time(pgbouncer_databases_pool_size{namespace=\"$namespace\",service=\"$service\"}[$__range]))",
-                "refresh": 2,
-                "regex": "/.*database=\"([^\"]+).*/",
-                "skipUrlSync": false,
-                "sort": 1,
-                "tagValuesQuery": "",
-                "tags": [],
-                "tagsQuery": "",
-                "type": "query",
-                "useTags": false
-              },
-              {
-                "allValue": null,
-                "current": {
-                  "selected": false,
-                  "text": "All",
-                  "value": "$__all"
-                },
-                "datasource": "Prometheus",
-                "definition": "",
-                "error": null,
-                "hide": 2,
-                "includeAll": true,
-                "label": null,
-                "multi": false,
-                "name": "port",
-                "options": [],
-                "query": "label_values(pgbouncer_up, instance)",
-                "refresh": 1,
-                "regex": "/[^:]+:(.*)/",
-                "skipUrlSync": false,
-                "sort": 0,
-                "tagValuesQuery": "",
-                "tags": [],
-                "tagsQuery": "",
-                "type": "query",
-                "useTags": false
-              },
-              {
-                "current": {
-                  "selected": false,
-                  "text": "Prometheus",
-                  "value": "Prometheus"
-                },
-                "error": null,
-                "hide": 2,
-                "includeAll": false,
-                "label": "Datasource",
-                "multi": false,
-                "name": "datasource",
-                "options": [],
-                "query": "prometheus",
-                "queryValue": "",
-                "refresh": 1,
-                "regex": "",
-                "skipUrlSync": false,
-                "type": "datasource"
-              }
-            ]
-          },
-          "time": {
-            "from": "now-1h",
-            "to": "now"
-          },
-          "timepicker": {
-            "refresh_intervals": [
-              "5s",
-              "10s",
-              "30s",
-              "1m",
-              "5m",
-              "15m",
-              "30m",
-              "1h",
-              "2h",
-              "1d"
-            ],
-            "time_options": [
-              "5m",
-              "15m",
-              "1h",
-              "6h",
-              "12h",
-              "24h",
-              "2d",
-              "7d",
-              "30d"
-            ]
-          },
-          "timezone": "browser",
-          "title": "PgBouncer",
-          "uid": "pgbouncer_00001",
-          "version": 2
-        }
-      {{- end }}
-      Postgresql.json: |-
-        {
-          "annotations": {
-            "list": [
-              {
-                "builtIn": 1,
-                "datasource": "-- Grafana --",
-                "enable": true,
-                "hide": true,
-                "iconColor": "rgba(0, 211, 255, 1)",
-                "name": "Annotations & Alerts",
-                "type": "dashboard"
-              }
-            ]
-          },
           "description": "This dashboard works with postgres_exporter for prometheus",
           "editable": true,
           "gnetId": 9628,
           "graphTooltip": 0,
-          "id": 123,
-          "iteration": 1722998824868,
+          "id": 50,
+          "iteration": 1752224208400,
           "links": [],
           "panels": [
             {
@@ -2409,7 +123,7 @@ spec:
                   "instant": true,
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}short_version{{`}}`}}",
+                  "legendFormat": "{{short_version}}",
                   "refId": "A"
                 }
               ],
@@ -4307,7 +2021,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -4413,7 +2127,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}, s: {{`{{`}}state{{`}}`}}",
+                  "legendFormat": "{{datname}}, s: {{state}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -4519,7 +2233,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -4625,7 +2339,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -4730,7 +2444,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -4835,7 +2549,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -4940,7 +2654,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -5043,7 +2757,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}} commits",
+                  "legendFormat": "{{datname}} commits",
                   "refId": "A"
                 },
                 {
@@ -5052,7 +2766,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}} rollbacks",
+                  "legendFormat": "{{datname}} rollbacks",
                   "refId": "B"
                 }
               ],
@@ -5155,7 +2869,7 @@ spec:
                   "instant": false,
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}} conflicts",
+                  "legendFormat": "{{datname}} conflicts",
                   "refId": "B"
                 },
                 {
@@ -5164,7 +2878,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}} deadlocks",
+                  "legendFormat": "{{datname}} deadlocks",
                   "refId": "A"
                 }
               ],
@@ -5215,6 +2929,7 @@ spec:
               "dashLength": 10,
               "dashes": false,
               "datasource": "Prometheus",
+              "decimals": 0,
               "fieldConfig": {
                 "defaults": {
                   "custom": {},
@@ -5229,109 +2944,6 @@ spec:
                 "w": 8,
                 "x": 16,
                 "y": 44
-              },
-              "hiddenSeries": false,
-              "id": 75,
-              "legend": {
-                "alignAsTable": true,
-                "avg": true,
-                "current": true,
-                "max": false,
-                "min": false,
-                "rightSide": false,
-                "show": true,
-                "total": true,
-                "values": true
-              },
-              "lines": true,
-              "linewidth": 1,
-              "links": [],
-              "nullPointMode": "null",
-              "options": {
-                "alertThreshold": true
-              },
-              "percentage": false,
-              "pluginVersion": "7.3.5",
-              "pointradius": 5,
-              "points": false,
-              "renderer": "flot",
-              "seriesOverrides": [],
-              "spaceLength": 10,
-              "stack": false,
-              "steppedLine": false,
-              "targets": [
-                {
-                  "exemplar": true,
-                  "expr": "pg_stat_replication_pg_wal_lsn_diff{namespace=\"$namespace\",pod=\"$pod\",service=\"$service\"}",
-                  "format": "time_series",
-                  "interval": "",
-                  "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}application_name{{`}}`}}",
-                  "refId": "A"
-                }
-              ],
-              "thresholds": [],
-              "timeFrom": null,
-              "timeRegions": [],
-              "timeShift": null,
-              "title": "Replica Lag",
-              "tooltip": {
-                "shared": true,
-                "sort": 0,
-                "value_type": "individual"
-              },
-              "type": "graph",
-              "xaxis": {
-                "buckets": null,
-                "mode": "time",
-                "name": null,
-                "show": true,
-                "values": []
-              },
-              "yaxes": [
-                {
-                  "format": "bytes",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                },
-                {
-                  "format": "short",
-                  "label": null,
-                  "logBase": 1,
-                  "max": null,
-                  "min": null,
-                  "show": true
-                }
-              ],
-              "yaxis": {
-                "align": false,
-                "alignLevel": null
-              }
-            },
-            {
-              "aliasColors": {},
-              "bars": false,
-              "dashLength": 10,
-              "dashes": false,
-              "datasource": "Prometheus",
-              "decimals": 0,
-              "fieldConfig": {
-                "defaults": {
-                  "custom": {},
-                  "links": []
-                },
-                "overrides": []
-              },
-              "fill": 1,
-              "fillGradient": 0,
-              "gridPos": {
-                "h": 7,
-                "w": 8,
-                "x": 0,
-                "y": 51
               },
               "hiddenSeries": false,
               "id": 3,
@@ -5372,7 +2984,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}},{{`{{`}}mode{{`}}`}}",
+                  "legendFormat": "{{datname}},{{mode}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -5435,8 +3047,8 @@ spec:
               "fillGradient": 0,
               "gridPos": {
                 "h": 7,
-                "w": 8,
-                "x": 8,
+                "w": 12,
+                "x": 0,
                 "y": 51
               },
               "hiddenSeries": false,
@@ -5470,36 +3082,41 @@ spec:
               "steppedLine": false,
               "targets": [
                 {
-                  "expr": "irate(pg_stat_bgwriter_buffers_backend{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
+                  "expr": "irate(pg_stat_bgwriter_buffers_backend_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
                   "format": "time_series",
+                  "interval": "",
                   "intervalFactor": 1,
                   "legendFormat": "buffers_backend",
                   "refId": "A"
                 },
                 {
-                  "expr": "irate(pg_stat_bgwriter_buffers_alloc{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
+                  "expr": "irate(pg_stat_bgwriter_buffers_alloc_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
                   "format": "time_series",
+                  "interval": "",
                   "intervalFactor": 1,
                   "legendFormat": "buffers_alloc",
                   "refId": "B"
                 },
                 {
-                  "expr": "irate(pg_stat_bgwriter_buffers_backend_fsync{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
+                  "expr": "irate(pg_stat_bgwriter_buffers_backend_fsync_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
                   "format": "time_series",
+                  "interval": "",
                   "intervalFactor": 1,
                   "legendFormat": "backend_fsync",
                   "refId": "C"
                 },
                 {
-                  "expr": "irate(pg_stat_bgwriter_buffers_checkpoint{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
+                  "expr": "irate(pg_stat_bgwriter_buffers_checkpoint_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
                   "format": "time_series",
+                  "interval": "",
                   "intervalFactor": 1,
                   "legendFormat": "buffers_checkpoint",
                   "refId": "D"
                 },
                 {
-                  "expr": "irate(pg_stat_bgwriter_buffers_clean{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
+                  "expr": "irate(pg_stat_bgwriter_buffers_clean_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
                   "format": "time_series",
+                  "interval": "",
                   "intervalFactor": 1,
                   "legendFormat": "buffers_clean",
                   "refId": "E"
@@ -5563,8 +3180,8 @@ spec:
               "fillGradient": 0,
               "gridPos": {
                 "h": 7,
-                "w": 8,
-                "x": 16,
+                "w": 12,
+                "x": 12,
                 "y": 51
               },
               "hiddenSeries": false,
@@ -5603,7 +3220,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}} datname {{`}}`}}",
+                  "legendFormat": "{{ datname }}",
                   "refId": "A"
                 }
               ],
@@ -5706,7 +3323,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A"
                 }
               ],
@@ -5808,7 +3425,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
+                  "legendFormat": "{{datname}}",
                   "refId": "A"
                 }
               ],
@@ -5904,7 +3521,7 @@ spec:
               "targets": [
                 {
                   "exemplar": true,
-                  "expr": "pg_stat_bgwriter_checkpoints_timed{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}",
+                  "expr": "pg_stat_bgwriter_checkpoints_timed_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}",
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
@@ -5913,7 +3530,7 @@ spec:
                 },
                 {
                   "exemplar": true,
-                  "expr": "pg_stat_bgwriter_checkpoints_req{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}",
+                  "expr": "pg_stat_bgwriter_checkpoints_req_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}",
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
@@ -6012,15 +3629,17 @@ spec:
               "steppedLine": false,
               "targets": [
                 {
-                  "expr": "irate(pg_stat_bgwriter_checkpoint_write_time{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
+                  "expr": "irate(pg_stat_bgwriter_checkpoint_write_time_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
                   "format": "time_series",
+                  "interval": "",
                   "intervalFactor": 1,
                   "legendFormat": "write_time - Total amount of time that has been spent in the portion of checkpoint processing where files are written to disk.",
                   "refId": "B"
                 },
                 {
-                  "expr": "irate(pg_stat_bgwriter_checkpoint_sync_time{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
+                  "expr": "irate(pg_stat_bgwriter_checkpoint_sync_time_total{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\"}[5m])",
                   "format": "time_series",
+                  "interval": "",
                   "intervalFactor": 1,
                   "legendFormat": "sync_time - Total amount of time that has been spent in the portion of checkpoint processing where files are synchronized to disk.",
                   "refId": "A"
@@ -6047,6 +3666,628 @@ spec:
               "yaxes": [
                 {
                   "format": "ms",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                },
+                {
+                  "format": "short",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                }
+              ],
+              "yaxis": {
+                "align": false,
+                "alignLevel": null
+              }
+            },
+            {
+              "collapsed": false,
+              "datasource": null,
+              "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 72
+              },
+              "id": 88,
+              "panels": [],
+              "title": "Replication",
+              "type": "row"
+            },
+            {
+              "aliasColors": {},
+              "bars": false,
+              "dashLength": 10,
+              "dashes": false,
+              "datasource": "Prometheus",
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {},
+                  "links": []
+                },
+                "overrides": []
+              },
+              "fill": 1,
+              "fillGradient": 0,
+              "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 0,
+                "y": 73
+              },
+              "hiddenSeries": false,
+              "id": 75,
+              "legend": {
+                "alignAsTable": true,
+                "avg": true,
+                "current": true,
+                "max": false,
+                "min": false,
+                "rightSide": false,
+                "show": true,
+                "total": true,
+                "values": true
+              },
+              "lines": true,
+              "linewidth": 1,
+              "links": [],
+              "nullPointMode": "null",
+              "options": {
+                "alertThreshold": true
+              },
+              "percentage": false,
+              "pluginVersion": "7.3.5",
+              "pointradius": 5,
+              "points": false,
+              "renderer": "flot",
+              "seriesOverrides": [],
+              "spaceLength": 10,
+              "stack": false,
+              "steppedLine": false,
+              "targets": [
+                {
+                  "exemplar": true,
+                  "expr": "pg_replication_physical_pg_wal_lsn_diff{namespace=\"$namespace\",service=\"$service\"}",
+                  "format": "time_series",
+                  "interval": "",
+                  "intervalFactor": 1,
+                  "legendFormat": "{{application_name}}",
+                  "refId": "A"
+                }
+              ],
+              "thresholds": [],
+              "timeFrom": null,
+              "timeRegions": [],
+              "timeShift": null,
+              "title": "Streaming Replication - Replay Lag Size",
+              "tooltip": {
+                "shared": true,
+                "sort": 0,
+                "value_type": "individual"
+              },
+              "type": "graph",
+              "xaxis": {
+                "buckets": null,
+                "mode": "time",
+                "name": null,
+                "show": true,
+                "values": []
+              },
+              "yaxes": [
+                {
+                  "format": "bytes",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                },
+                {
+                  "format": "short",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                }
+              ],
+              "yaxis": {
+                "align": false,
+                "alignLevel": null
+              }
+            },
+            {
+              "aliasColors": {},
+              "bars": false,
+              "dashLength": 10,
+              "dashes": false,
+              "datasource": "Prometheus",
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {},
+                  "links": []
+                },
+                "overrides": []
+              },
+              "fill": 1,
+              "fillGradient": 0,
+              "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 12,
+                "y": 73
+              },
+              "hiddenSeries": false,
+              "id": 94,
+              "legend": {
+                "alignAsTable": true,
+                "avg": true,
+                "current": true,
+                "max": false,
+                "min": false,
+                "rightSide": false,
+                "show": true,
+                "total": true,
+                "values": true
+              },
+              "lines": true,
+              "linewidth": 1,
+              "links": [],
+              "nullPointMode": "null",
+              "options": {
+                "alertThreshold": true
+              },
+              "percentage": false,
+              "pluginVersion": "7.3.5",
+              "pointradius": 5,
+              "points": false,
+              "renderer": "flot",
+              "seriesOverrides": [],
+              "spaceLength": 10,
+              "stack": false,
+              "steppedLine": false,
+              "targets": [
+                {
+                  "exemplar": true,
+                  "expr": "(pg_replication_logical_pg_wal_lsn_diff{namespace=\"$namespace\",service=\"$service\"} and pg_replication_logical_is_replica{namespace=\"$namespace\",service=\"$service\"} == 0)",
+                  "format": "time_series",
+                  "interval": "",
+                  "intervalFactor": 1,
+                  "legendFormat": "{{service}} - {{slot_name}} - {{database}}",
+                  "refId": "A"
+                }
+              ],
+              "thresholds": [],
+              "timeFrom": null,
+              "timeRegions": [],
+              "timeShift": null,
+              "title": "Logical Replication - Replay Lag Size (Only displayed on the publication side)",
+              "tooltip": {
+                "shared": true,
+                "sort": 0,
+                "value_type": "individual"
+              },
+              "type": "graph",
+              "xaxis": {
+                "buckets": null,
+                "mode": "time",
+                "name": null,
+                "show": true,
+                "values": []
+              },
+              "yaxes": [
+                {
+                  "format": "bytes",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                },
+                {
+                  "format": "short",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                }
+              ],
+              "yaxis": {
+                "align": false,
+                "alignLevel": null
+              }
+            },
+            {
+              "aliasColors": {},
+              "bars": false,
+              "dashLength": 10,
+              "dashes": false,
+              "datasource": "Prometheus",
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {}
+                },
+                "overrides": []
+              },
+              "fill": 1,
+              "fillGradient": 0,
+              "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 0,
+                "y": 80
+              },
+              "hiddenSeries": false,
+              "id": 92,
+              "legend": {
+                "alignAsTable": true,
+                "avg": true,
+                "current": true,
+                "max": true,
+                "min": true,
+                "show": true,
+                "total": false,
+                "values": true
+              },
+              "lines": true,
+              "linewidth": 1,
+              "links": [],
+              "nullPointMode": "null",
+              "options": {
+                "alertThreshold": true
+              },
+              "percentage": false,
+              "pluginVersion": "7.3.5",
+              "pointradius": 5,
+              "points": false,
+              "renderer": "flot",
+              "seriesOverrides": [],
+              "spaceLength": 10,
+              "stack": false,
+              "steppedLine": false,
+              "targets": [
+                {
+                  "expr": "pg_replication_lag_seconds{namespace=\"$namespace\",service=\"$service\"} * on(instance,service,pod,namespace,middleware) (pg_replication_is_replica == 1)",
+                  "format": "time_series",
+                  "interval": "",
+                  "intervalFactor": 1,
+                  "legendFormat": "{{service}}",
+                  "refId": "B"
+                }
+              ],
+              "thresholds": [],
+              "timeFrom": null,
+              "timeRegions": [],
+              "timeShift": null,
+              "title": "Streaming Replication - Replay Lag Time",
+              "tooltip": {
+                "shared": true,
+                "sort": 0,
+                "value_type": "individual"
+              },
+              "type": "graph",
+              "xaxis": {
+                "buckets": null,
+                "mode": "time",
+                "name": null,
+                "show": true,
+                "values": []
+              },
+              "yaxes": [
+                {
+                  "format": "s",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                },
+                {
+                  "format": "short",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                }
+              ],
+              "yaxis": {
+                "align": false,
+                "alignLevel": null
+              }
+            },
+            {
+              "aliasColors": {},
+              "bars": false,
+              "dashLength": 10,
+              "dashes": false,
+              "datasource": "Prometheus",
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {}
+                },
+                "overrides": []
+              },
+              "fill": 1,
+              "fillGradient": 0,
+              "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 12,
+                "y": 80
+              },
+              "hiddenSeries": false,
+              "id": 93,
+              "legend": {
+                "alignAsTable": true,
+                "avg": true,
+                "current": true,
+                "max": true,
+                "min": true,
+                "show": true,
+                "total": false,
+                "values": true
+              },
+              "lines": true,
+              "linewidth": 1,
+              "links": [],
+              "nullPointMode": "null",
+              "options": {
+                "alertThreshold": true
+              },
+              "percentage": false,
+              "pluginVersion": "7.3.5",
+              "pointradius": 5,
+              "points": false,
+              "renderer": "flot",
+              "seriesOverrides": [],
+              "spaceLength": 10,
+              "stack": false,
+              "steppedLine": false,
+              "targets": [
+                {
+                  "expr": "sum(pg_stat_subscription_lag_seconds{namespace=\"$namespace\",service=\"$service\"}) by (service,subname)",
+                  "format": "time_series",
+                  "interval": "",
+                  "intervalFactor": 1,
+                  "legendFormat": "{{service}} - {{subname}}",
+                  "refId": "B"
+                }
+              ],
+              "thresholds": [],
+              "timeFrom": null,
+              "timeRegions": [],
+              "timeShift": null,
+              "title": "Logical Replication - Network Lag Time (Only displayed on the subscription side)",
+              "tooltip": {
+                "shared": true,
+                "sort": 0,
+                "value_type": "individual"
+              },
+              "type": "graph",
+              "xaxis": {
+                "buckets": null,
+                "mode": "time",
+                "name": null,
+                "show": true,
+                "values": []
+              },
+              "yaxes": [
+                {
+                  "format": "s",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                },
+                {
+                  "format": "short",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                }
+              ],
+              "yaxis": {
+                "align": false,
+                "alignLevel": null
+              }
+            },
+            {
+              "aliasColors": {},
+              "bars": false,
+              "dashLength": 10,
+              "dashes": false,
+              "datasource": "Prometheus",
+              "description": "",
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {},
+                  "links": []
+                },
+                "overrides": []
+              },
+              "fill": 1,
+              "fillGradient": 0,
+              "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 0,
+                "y": 87
+              },
+              "hiddenSeries": false,
+              "id": 89,
+              "legend": {
+                "alignAsTable": true,
+                "avg": true,
+                "current": true,
+                "max": false,
+                "min": false,
+                "rightSide": false,
+                "show": true,
+                "total": true,
+                "values": true
+              },
+              "lines": true,
+              "linewidth": 1,
+              "links": [],
+              "nullPointMode": "null",
+              "options": {
+                "alertThreshold": true
+              },
+              "percentage": false,
+              "pluginVersion": "7.3.5",
+              "pointradius": 5,
+              "points": false,
+              "renderer": "flot",
+              "seriesOverrides": [],
+              "spaceLength": 10,
+              "stack": false,
+              "steppedLine": false,
+              "targets": [
+                {
+                  "exemplar": true,
+                  "expr": "pg_replication_slots_pg_wal_lsn_diff{namespace=\"$namespace\",service=\"$service\",database=\"\"}",
+                  "format": "time_series",
+                  "interval": "",
+                  "intervalFactor": 1,
+                  "legendFormat": "{{service}}",
+                  "refId": "A"
+                }
+              ],
+              "thresholds": [],
+              "timeFrom": null,
+              "timeRegions": [],
+              "timeShift": null,
+              "title": "Streaming Replication - WAL Retention Lag Size",
+              "tooltip": {
+                "shared": true,
+                "sort": 0,
+                "value_type": "individual"
+              },
+              "type": "graph",
+              "xaxis": {
+                "buckets": null,
+                "mode": "time",
+                "name": null,
+                "show": true,
+                "values": []
+              },
+              "yaxes": [
+                {
+                  "format": "bytes",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                },
+                {
+                  "format": "short",
+                  "label": null,
+                  "logBase": 1,
+                  "max": null,
+                  "min": null,
+                  "show": true
+                }
+              ],
+              "yaxis": {
+                "align": false,
+                "alignLevel": null
+              }
+            },
+            {
+              "aliasColors": {},
+              "bars": false,
+              "dashLength": 10,
+              "dashes": false,
+              "datasource": "Prometheus",
+              "description": "",
+              "fieldConfig": {
+                "defaults": {
+                  "custom": {},
+                  "links": []
+                },
+                "overrides": []
+              },
+              "fill": 1,
+              "fillGradient": 0,
+              "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 12,
+                "y": 87
+              },
+              "hiddenSeries": false,
+              "id": 91,
+              "legend": {
+                "alignAsTable": true,
+                "avg": true,
+                "current": true,
+                "max": false,
+                "min": false,
+                "rightSide": false,
+                "show": true,
+                "total": true,
+                "values": true
+              },
+              "lines": true,
+              "linewidth": 1,
+              "links": [],
+              "nullPointMode": "null",
+              "options": {
+                "alertThreshold": true
+              },
+              "percentage": false,
+              "pluginVersion": "7.3.5",
+              "pointradius": 5,
+              "points": false,
+              "renderer": "flot",
+              "seriesOverrides": [],
+              "spaceLength": 10,
+              "stack": false,
+              "steppedLine": false,
+              "targets": [
+                {
+                  "exemplar": true,
+                  "expr": "pg_replication_slots_pg_wal_lsn_diff{namespace=\"$namespace\",service=\"$service\",pod=\"$pod\",database!=\"\"}",
+                  "format": "time_series",
+                  "interval": "",
+                  "intervalFactor": 1,
+                  "legendFormat": "{{service}} - {{slot_name}} - {{database}}",
+                  "refId": "A"
+                }
+              ],
+              "thresholds": [],
+              "timeFrom": null,
+              "timeRegions": [],
+              "timeShift": null,
+              "title": "Logical Replication - WAL Retention Lag Size (Only displayed on the publication side)",
+              "tooltip": {
+                "shared": true,
+                "sort": 0,
+                "value_type": "individual"
+              },
+              "type": "graph",
+              "xaxis": {
+                "buckets": null,
+                "mode": "time",
+                "name": null,
+                "show": true,
+                "values": []
+              },
+              "yaxes": [
+                {
+                  "format": "bytes",
                   "label": null,
                   "logBase": 1,
                   "max": null,
@@ -6143,9 +4384,9 @@ spec:
               {
                 "allValue": null,
                 "current": {
-                  "selected": false,
-                  "text": "default",
-                  "value": "default"
+                  "selected": true,
+                  "text": "test",
+                  "value": "test"
                 },
                 "datasource": "Prometheus",
                 "definition": "label_values(pg_up, namespace)",
@@ -6171,9 +4412,9 @@ spec:
               {
                 "allValue": null,
                 "current": {
-                  "selected": false,
-                  "text": "lll",
-                  "value": "lll"
+                  "selected": true,
+                  "text": "shjtest-pg-source11",
+                  "value": "shjtest-pg-source11"
                 },
                 "datasource": "Prometheus",
                 "definition": "query_result(pg_up{namespace=\"$namespace\"})",
@@ -6200,8 +4441,8 @@ spec:
                 "allValue": null,
                 "current": {
                   "selected": false,
-                  "text": "lll-postgresql-0",
-                  "value": "lll-postgresql-0"
+                  "text": "shjtest-pg-source11-0",
+                  "value": "shjtest-pg-source11-0"
                 },
                 "datasource": "Prometheus",
                 "definition": "query_result(pg_up{namespace=\"$namespace\", service=\"$service\"})",
@@ -6227,9 +4468,10 @@ spec:
               {
                 "allValue": null,
                 "current": {
+                  "isNone": true,
                   "selected": false,
-                  "text": "pgdata-lll-postgresql-0",
-                  "value": "pgdata-lll-postgresql-0"
+                  "text": "None",
+                  "value": ""
                 },
                 "datasource": "Prometheus",
                 "definition": "query_result(kube_pod_spec_volumes_persistentvolumeclaims_info{namespace=\"$namespace\", pod=\"$pod\"})",
@@ -6287,7 +4529,7 @@ spec:
               {
                 "allValue": null,
                 "current": {
-                  "selected": true,
+                  "selected": false,
                   "text": [
                     "All"
                   ],
@@ -6319,9 +4561,10 @@ spec:
               {
                 "allValue": null,
                 "current": {
+                  "isNone": true,
                   "selected": false,
-                  "text": "disk-b4b77929-39b1-4550-9027-5d7eeef39082",
-                  "value": "disk-b4b77929-39b1-4550-9027-5d7eeef39082"
+                  "text": "None",
+                  "value": ""
                 },
                 "datasource": "Prometheus",
                 "definition": "query_result(kube_persistentvolumeclaim_info{namespace=\"$namespace\", persistentvolumeclaim=\"$pvc\"})",

@@ -36,9 +36,9 @@ PostgreSQL is a powerful open-source object-relational database system with more
 - **11.15**
 
 ### Component releases
-- **PostgreSQL Operator**: v1.7.1-2.5.1
-- **Spilo image**: v1.3.0
-- **PostgreSQL Exporter**: v0.10.1
+- **PostgreSQL Operator**: v1.7.1-2.8.2
+- **Spilo image**: v1.5.0-spilo
+- **PostgreSQL Exporter**: v0.17.1-1.0.0-exporter
 - **PgBouncer**: master-19
 - **Logical Backup**: v1.7.1
 

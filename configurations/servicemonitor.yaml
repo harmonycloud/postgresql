@@ -17,7 +17,7 @@ spec:
       endpoints:
         - port: pgsql-exporter
           interval: 15s
-          scrapeTimeout: 10s
+          scrapeTimeout: 30s
           relabelings:
             - replacement: pgsql
               targetLabel: middleware
@@ -26,5 +26,5 @@ spec:
               targetLabel: service
       selector:
         matchLabels:
-          app: {{ .Globe.Name }}-postgresql-exporter
+          app: {{ .Globe.Name }}-exporter
     {{- end }}

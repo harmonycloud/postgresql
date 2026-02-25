@@ -11,7 +11,7 @@ spec:
       name: {{ .Globe.Name }}-postgresql-svc-metrics
       labels:
         harmonycloud.cn/statefulset: {{ .Globe.Name }}-postgresql
-        app: {{ .Globe.Name }}-postgresql-exporter
+        app: {{ .Globe.Name }}-exporter
     spec:
       type: ClusterIP
       ports:

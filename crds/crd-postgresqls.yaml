@@ -403,6 +403,8 @@ spec:
                     type: boolean
                   enableHostNetwork:
                     type: boolean
+                  enableReadinessProbe:
+                    type: boolean
                   archiveOnOff:
                     type: boolean
                   archiveCommandMsg:
@@ -620,6 +622,7 @@ spec:
                           - "16"
                           - "16.1"
                           - "16.4"
+                          - "17.2"
                       parameters:
                         type: object
                         additionalProperties:

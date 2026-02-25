@@ -189,6 +189,9 @@ spec:
                       enable_pod_disruption_budget:
                         type: boolean
                         default: true
+                      enable_readiness_probe:
+                        type: boolean
+                        default: false
                       enable_sidecars:
                         type: boolean
                         default: true
@@ -595,7 +598,7 @@ spec:
                         default: "128Mi"
                       exporter_image:
                         type: string
-                        default: "10.10.101.172:443/middleware/postgres-exporter:v0.10.1"
+                        default: "10.10.101.172:443/middleware/postgres-exporter:v0.17.1-1.0.0-exporter"
               status:
                 type: object
                 additionalProperties:
