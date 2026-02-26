@@ -4,7 +4,7 @@ metadata:
   name: postgresql-pgbouncer-servicemonitor
 spec:
   template: |
-    {{- if .Values.enableConnectionPooler }}
+    {{- if and (eq .Values.enableConnectionPooler true) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
     apiVersion: monitoring.coreos.com/v1
     kind: ServiceMonitor
     metadata:
