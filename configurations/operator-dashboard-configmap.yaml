@@ -123,7 +123,7 @@ spec:
                   "instant": true,
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{short_version}}",
+                  "legendFormat": "{{`{{`}}short_version{{`}}`}}",
                   "refId": "A"
                 }
               ],
@@ -2021,7 +2021,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -2127,7 +2127,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}}, s: {{state}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}, s: {{`{{`}}state{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -2233,7 +2233,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -2339,7 +2339,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -2444,7 +2444,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -2549,7 +2549,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -2654,7 +2654,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -2757,7 +2757,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{datname}} commits",
+                  "legendFormat": "{{`{{`}}datname}} commits",
                   "refId": "A"
                 },
                 {
@@ -2766,7 +2766,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{datname}} rollbacks",
+                  "legendFormat": "{{`{{`}}datname}} rollbacks",
                   "refId": "B"
                 }
               ],
@@ -2869,7 +2869,7 @@ spec:
                   "instant": false,
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{datname}} conflicts",
+                  "legendFormat": "{{`{{`}}datname}} conflicts",
                   "refId": "B"
                 },
                 {
@@ -2878,7 +2878,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{datname}} deadlocks",
+                  "legendFormat": "{{`{{`}}datname}} deadlocks",
                   "refId": "A"
                 }
               ],
@@ -2984,7 +2984,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 2,
-                  "legendFormat": "{{datname}},{{mode}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}},{{`{{`}}mode{{`}}`}}",
                   "refId": "A",
                   "step": 2
                 }
@@ -3220,7 +3220,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{ datname }}",
+                  "legendFormat": "{{`{{`}} datname {{`}}`}}",
                   "refId": "A"
                 }
               ],
@@ -3323,7 +3323,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A"
                 }
               ],
@@ -3425,7 +3425,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{datname}}",
+                  "legendFormat": "{{`{{`}}datname{{`}}`}}",
                   "refId": "A"
                 }
               ],
@@ -3757,7 +3757,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{application_name}}",
+                  "legendFormat": "{{`{{`}}application_name{{`}}`}}",
                   "refId": "A"
                 }
               ],
@@ -3859,7 +3859,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{service}} - {{slot_name}} - {{database}}",
+                  "legendFormat": "{{`{{`}}service{{`}}`}} - {{`{{`}}slot_name{{`}}`}} - {{`{{`}}database{{`}}`}}",
                   "refId": "A"
                 }
               ],
@@ -3958,7 +3958,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{service}}",
+                  "legendFormat": "{{`{{`}}service{{`}}`}}",
                   "refId": "B"
                 }
               ],
@@ -4057,7 +4057,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{service}} - {{subname}}",
+                  "legendFormat": "{{`{{`}}service{{`}}`}} - {{`{{`}}subname{{`}}`}}",
                   "refId": "B"
                 }
               ],
@@ -4160,7 +4160,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{service}}",
+                  "legendFormat": "{{`{{`}}service{{`}}`}}",
                   "refId": "A"
                 }
               ],
@@ -4263,7 +4263,7 @@ spec:
                   "format": "time_series",
                   "interval": "",
                   "intervalFactor": 1,
-                  "legendFormat": "{{service}} - {{slot_name}} - {{database}}",
+                  "legendFormat": "{{`{{`}}service{{`}}`}} - {{`{{`}}slot_name{{`}}`}} - {{`{{`}}database{{`}}`}}",
                   "refId": "A"
                 }
               ],
