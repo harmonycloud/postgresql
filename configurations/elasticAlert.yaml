@@ -491,7 +491,7 @@ spec:
       {{- $d := dict
       "releaseName"  $pgfullname
       "releaseNamespace" $.Globe.Namespace
-      "chartName" postgresql
+      "chartName" "postgresql"
       "rule" $.Values.common.elasticAlert
       "customRule" $.Values.common.customElasticAlert
       "clusterId" $.Values.clusterId}}
