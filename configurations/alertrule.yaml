@@ -35,9 +35,9 @@ spec:
             middleware: postgresql
             namespace: {{ .Globe.Namespace }}
             service: {{ .Globe.Name }}
-            {{ if $clusterId }}
+            {{- if $clusterId }}
             clusterId: {{ $clusterId }}
-            {{ end }}
+            {{- end }}
       - name: postgresql-alerts
         rules:
           - alert: PostgresqlDown
@@ -48,9 +48,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               product: harmonycloud
               message: "PostgreSQL instance is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
@@ -66,9 +66,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               product: harmonycloud
               message: 'PostgreSQL instance has too many connections (> {{ .Values.alertRules.PostgresqlHighConnections.threshold | default 80 }}%), number of current connections: {{ `{{ $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
@@ -84,9 +84,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               product: harmonycloud
               message: 'PostgreSQL instance has too many dead locks, current_value={{ `{{ $value }}` }}. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}}, Database: {{`{{ $labels.datname }}`}})'
@@ -102,9 +102,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               product: harmonycloud
               message: "PostgreSQL instance has unused replication slot. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
@@ -121,9 +121,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               product: harmonycloud
               message: 'PostgreSQL instance has too many locks acquired, occupies {{ `{{ printf "%.0f" $value }}` }}% of the pg_settings_max_locks_per_transaction. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})'
@@ -140,9 +140,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               product: harmonycloud
               message: 'The disk usage of PostgreSQL has exceeded {{ .Values.alertRules.PostgresqlVolumeUsageMinor.threshold | default 70 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
@@ -158,9 +158,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               product: harmonycloud
               message: 'The disk usage of PostgreSQL has exceeded {{ .Values.alertRules.PostgresqlVolumeUsageMajor.threshold | default 85 }}%, current_value={{ `{{ printf "%.0f" $value }}` }}%.  (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Persistentvolumeclaim: {{`{{ $labels.persistentvolumeclaim }}`}})'
@@ -181,9 +181,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlExporterWorkingSetMemoryUsageHigh
             annotations:
@@ -198,9 +198,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlRSSMemoryUsageHigh
             annotations:
@@ -215,9 +215,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlCpuUsageHigh
             annotations:
@@ -232,9 +232,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           {{- if .Values.alertRules.PostgresqlLongRunningQueries.enable }}
           - alert: PostgresqlLongRunningQueries
@@ -250,9 +250,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
           {{- if .Values.alertRules.PostgresqlLongRunningTransactions.enable }}
@@ -269,9 +269,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
           
           - alert: PostgresqlPhysicalReplicationLagSize
@@ -287,9 +287,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlPhysicalReplicationLagSeconds
             annotations:
@@ -304,9 +304,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlLogicalReplicationLagSize
             annotations:
@@ -321,9 +321,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           {{- if .Values.alertRules.PostgresqlWALLastAutoVacuum.enable }}
           - alert: PostgresqlWALLastAutoVacuum
@@ -354,9 +354,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
           {{- if .Values.alertRules.PostgresqlWALLastVacuum.enable }}
@@ -388,9 +388,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
           {{- if .Values.alertRules.PostgresqlArchivingWALStatus.enable }}
@@ -407,9 +407,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
           - alert: PostgresqlUserExpiry
@@ -429,9 +429,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlUngrantedLocks
             annotations:
@@ -446,9 +446,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlTowardsWraparound
             annotations:
@@ -463,9 +463,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           {{- if .Values.alertRules.PostgresqlSequentialScans.enable }}
           - alert: PostgresqlSequentialScans
@@ -492,9 +492,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
           {{- if .Values.alertRules.PostgresqlTableBloatSize.enable }}
@@ -522,9 +522,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
           - alert: PostgresqlTableBloatRatio
@@ -551,9 +551,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PostgresqlBlockedSessions
             annotations:
@@ -570,9 +570,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           {{- if .Values.alertRules.PostgresqlTableStatisticsOutdatedCount.enable }}
           - alert: PostgresqlTableStatisticsOutdatedCount
@@ -590,9 +590,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
           {{- if .Values.alertRules.PostgresqlTableDataChange.enable }}
@@ -621,9 +621,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
           {{- end }}
     
     
@@ -644,9 +644,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PgbouncerDown
             expr: pgbouncer_up{namespace='{{ .Globe.Namespace }}',service='{{ .Globe.Name }}-pgbouncer'} == 0 or kube_pod_container_status_running{container="connection-pooler", namespace='{{ .Globe.Namespace }}', pod=~"{{ .Globe.Name }}-pgbouncer.*"} == 0
@@ -656,9 +656,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
             annotations:
               message: "Pgbouncer instance is down. (Namespace: {{ .Globe.Namespace }}, ServiceName: {{ .Globe.Name }}, Pod: {{`{{ $labels.pod }}`}})"
               {{- if .Values.alertRules.PgbouncerDown.silence }}
@@ -678,9 +678,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PgbouncerRSSMemoryUsageHigh
             annotations:
@@ -695,9 +695,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
           - alert: PgbouncerCpuUsageHigh
             annotations:
@@ -712,9 +712,9 @@ spec:
               middleware: postgresql
               namespace: {{ .Globe.Namespace }}
               service: {{ .Globe.Name }}
-              {{ if $clusterId }}
+              {{- if $clusterId }}
               clusterId: {{ $clusterId }}
-              {{ end }}
+              {{- end }}
     
       {{- end }}
     
@@ -732,9 +732,9 @@ spec:
             middleware: postgresql
             namespace: {{ $namespace }}
             service: {{ .Globe.Name }}
-            {{ if $clusterId }}
+            {{- if $clusterId }}
             clusterId: {{ $clusterId }}
-            {{ end }}
+            {{- end }}
           annotations:
             message: '{{ $rule.alertText }}'
              {{- if $rule.silence }}
