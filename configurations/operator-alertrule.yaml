@@ -16,7 +16,7 @@ spec:
         target_alias_name: Platform System Monitoring
         target_name: platform
         target_type: system
-      name: {{ .Globe.Name }}
+      name: {{ .Globe.Name }}-rules
     spec:
       groups:
       - name: middleware-rules

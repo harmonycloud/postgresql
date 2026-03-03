@@ -10,7 +10,7 @@ spec:
       labels:
         app.kubernetes.io/name: postgresql-operator
         app.kubernetes.io/instance: {{ .Globe.Name }}
-      name: {{ .Globe.Name }}-postgresql-operator
+      name: {{ .Globe.Name }}
       namespace: {{ .Globe.Namespace }}
     spec:
       type: ClusterIP
