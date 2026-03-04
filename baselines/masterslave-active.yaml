@@ -35,6 +35,194 @@ spec:
     locale: '{"type":"enum","label":"Locale","options":"en_US.UTF-8,zh_CN.UTF-8,zh_TW.UTF-8","required":true,"description":"Please enter the locale","placeholder":"Please enter the locale","default":"zh_CN.UTF-8"}'
     characterSet: '{"type":"enum","label":"Character Set","options":"UTF8","required":true,"description":"Please enter the character set","placeholder":"Please enter the character set","default":"UTF8"}'
   preActions:
+    - name: pre-pgsql-parameters
+      parameters:
+        # 必填：用于计算 memoryB / shared_buffers / max_connections 等
+        resources:
+          limits:
+            cpu: '"{{ .Necessary.resource.postgresql.limits.cpu }}"'
+            memory: '"{{ .Necessary.resource.postgresql.limits.memory }}"'
+
+        # 可选：用户自定义的 postgresql parameters（会直接渲染到 parameters: 下）
+        # 其中部分 key 若不填，会由模板按 CPU/Memory 自动补齐
+        args:
+          #reboot
+          huge_pages: 'off'
+          dynamic_shared_memory_type: 'posix'
+          max_worker_processes: '8'
+          old_snapshot_threshold: '-1'
+          wal_log_hints: 'on'
+          #  max_connections: '170'
+          #  shared_buffers: '8MB'
+          #  autovacuum_max_workers: '3'
+          shared_preload_libraries: 'bg_mon,pg_stat_statements,pgextwlist,pg_auth_mon,set_user,pgaudit,timescaledb,pg_cron,pg_stat_kcache'
+          listen_addresses: '*'
+          wal_level: 'replica'
+          #  wal_buffers: '-1'
+          #  archive_mode: 'always'
+          max_wal_senders: '10'
+          track_activity_query_size: '1kB'
+          max_replication_slots: '10'
+          hot_standby: 'on'
+          logging_collector: 'on'
+
+          #do not reboot
+          #  log_directory: /pglog
+          work_mem: '4MB'
+          backend_flush_after: '0'
+          log_timezone: 'Asia/Shanghai'
+          temp_buffers: '8MB'
+          wal_writer_delay: '200ms'
+          #  effective_cache_size: '4GB'
+          log_checkpoints: 'on'
+          log_connections: 'off'
+          log_disconnections: 'off'
+          deadlock_timeout: '1s'
+          log_file_mode: '420'
+          log_rotation_age: '1d'
+          log_rotation_size: '0'
+          log_error_verbosity: 'default'
+          autovacuum_vacuum_cost_delay: '2ms'
+          #  lc_numeric: 'en_US.UTF-8'
+          pg_stat_statements.track: 'all'
+          vacuum_cost_delay: '0ms'
+          bgwriter_lru_multiplier: '2'
+          wal_writer_flush_after: '1MB'
+          checkpoint_timeout: '5min'
+          log_min_duration_statement: '500'
+          autovacuum_naptime: '5min'
+          max_standby_streaming_delay: '30s'
+          pg_stat_statements.save: 'on'
+          timezone: 'Asia/Shanghai'
+          #  lc_messages: 'en_US.UTF-8'
+          #  maintenance_work_mem: '64MB'
+          vacuum_cost_limit: '200'
+          wal_sender_timeout: '1min'
+          max_standby_archive_delay: '30s'
+          log_filename: 'postgresql-%u.log'
+          log_line_prefix: '%t [%p]: [%l-1] %c %x %d %u %a %h'
+          pg_stat_statements.track_utility: 'off'
+          tcp_keepalives_count: '0'
+          synchronous_commit: 'on'
+          unix_socket_directories: '/var/run/postgresql'
+          #  max_wal_size: '1GB'
+          checkpoint_flush_after: '256kB'
+          random_page_cost: '4'
+          fsync: 'on'
+          #  archive_command: 'cp %p /pgarch/%f'
+          log_autovacuum_min_duration: '0'
+          tcp_keepalives_idle: '900'
+          log_lock_waits: 'on'
+          autovacuum: 'on'
+          #  lc_monetary: 'en_US.UTF-8'
+          bgwriter_flush_after: '256'
+          restart_after_crash: 'on'
+          pg_stat_statements.max: '10000'
+          full_page_writes: 'on'
+          checkpoint_completion_target: '0.9'
+          wal_keep_segments: '128'
+          datestyle: 'iso, mdy'
+          #  lc_time: 'en_US.UTF-8'
+          tcp_keepalives_interval: '100'
+          bgwriter_delay: '200ms'
+          bgwriter_lru_maxpages: '100'
+          #  max_parallel_workers_per_gather: '2'
+          autovacuum_vacuum_cost_limit: '-1'
+          idle_in_transaction_session_timeout: '600000'
+          default_text_search_config: 'pg_catalog.english'
+          commit_delay: '0'
+          wal_receiver_status_interval: '10s'
+          log_destination: 'csvlog'
+          hot_standby_feedback: 'off'
+          constraint_exclusion: 'partition'
+          log_truncate_on_rotation: 'on'
+          track_io_timing: 'off'
+          wal_keep_size: '2048MB'
+          log_statement: 'none'
+          archive_command: '/bin/true'
+          #  bg_mon_port: '8080'
+          # 保留时长，默认为一天, 单位：d-天、h-小时、m-分
+          #  harmonycloud_archive_retention_time: 7d
+          # 保留归档日志最大存储量,至少保留16M
+          #  harmonycloud_archive_max_size: 10G
+          pgaudit.log: 'NONE'
+          pgaudit.log_catalog: 'on'
+          pgaudit.log_client: 'off'
+          pgaudit.log_level: 'log'
+          pgaudit.log_parameter: 'off'
+          pgaudit.log_relation: 'off'
+          pgaudit.log_rows: 'off'
+          pgaudit.log_statement: 'on'
+          pgaudit.log_statement_once: 'off'
+          pgaudit.role: ''
+
+        # 可选：额外参数，直接追加到 parameters: 下（同 args，一般是 map）
+        additionArgs: { }
+        # example_key: "example_value"
+
+        # 可选：用于推导 log_directory / archive_command
+        customVolumes:
+        #          - name: pgdb
+        #            mountPath: /pgdb
+        #            targetContainers:
+        #              - postgres
+        #            storageClass: local-path
+        #            volumeSize: 1G
+        #            hostPath: /pgdb
+        #          - name: pgwal
+        #            mountPath: /pgwal
+        #            targetContainers:
+        #              - postgres
+        #            storageClass: local-path
+        #            volumeSize: 1G
+        #            hostPath: /pgwal
+        #          - name: pglog
+        #            mountPath: /pglog
+        #            targetContainers:
+        #              - postgres
+        #            storageClass: local-path
+        #            volumeSize: 1G
+        #            hostPath: /pglog
+        #          - name: pgarch
+        #            mountPath: /pgarch
+        #            targetContainers:
+        #              - postgres
+        #            storageClass: local-path
+        #            volumeSize: 1G
+        #            hostPath: /pgarch
+        #          - name: pgextension
+        #            mountPath: /pgextension
+        #            targetContainers:
+        #              - postgres
+        #            storageClass: local-path
+        #            volumeSize: 1G
+        #            hostPath: /pgextension
+
+        # 可选：用于推导 bg_mon.port / port
+        customEnvs:
+          TZ: "Asia/Shanghai"
+          # 全量备份支持通过BASE_BACKUP方式备份
+          HBA_BASE_BACKUP_FOR_WALG: "true"
+          # 覆盖PATH变量，指定pgsql版本，默认使用对应版本的pg工具
+          PATH: "/usr/lib/postgresql/$(PGVERSION)/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+          #  配置从备份扩容参数
+          #  USE_WALE: "True"
+          #  WALG_S3_PREFIX: "s3://shjtest/postgresql/test_pg-ttx-z/16.1"
+          #  AWS_ENDPOINT: "http://10.10.102.125:32009"
+          #  AWS_ACCESS_KEY_ID: "minio"
+          #  AWS_SECRET_ACCESS_KEY: "Hc@Cloud01"
+          #  AWS_S3_FORCE_PATH_STYLE: "true"
+          #  WALE_BACKUP_THRESHOLD_MEGABYTES: "102400"
+          #  WALE_BACKUP_THRESHOLD_PERCENTAGE: "500"
+          #  PGPORT: "5432"
+          #  APIPORT: "8008"
+          #  EXPORTERPORT: "9187"
+          #  BGMONPORT: "8080"
+          #  key: "value"
+
+        # 可选：决定 archive_mode
+        activeActive: false
+      exposed: false
     - name: pre-postgresql-alertrule-labels
       parameters:
         labels: {}
@@ -74,115 +262,6 @@ spec:
       healthcheck: healthcheck@Cloud01
     postgresql:
       version: '"{{ .Necessary.version }}"'
-      parameters:
-        archive_command: /bin/true
-        autovacuum: "on"
-        autovacuum_naptime: 5min
-        autovacuum_vacuum_cost_delay: 2ms
-        autovacuum_vacuum_cost_limit: "-1"
-        backend_flush_after: "0"
-        bgwriter_delay: 200ms
-        bgwriter_flush_after: "256"
-        bgwriter_lru_maxpages: "100"
-        bgwriter_lru_multiplier: "2"
-        checkpoint_completion_target: "0.9"
-        checkpoint_flush_after: 256kB
-        checkpoint_timeout: 5min
-        commit_delay: "0"
-        constraint_exclusion: partition
-        datestyle: iso, mdy
-        deadlock_timeout: 1s
-        default_text_search_config: pg_catalog.english
-        dynamic_shared_memory_type: posix
-        fsync: "on"
-        full_page_writes: "on"
-        hot_standby: "on"
-        hot_standby_feedback: "off"
-        huge_pages: "off"
-        idle_in_transaction_session_timeout: "600000"
-        listen_addresses: "*"
-        log_autovacuum_min_duration: "0"
-        log_checkpoints: "on"
-        log_connections: "off"
-        log_destination: csvlog
-        log_disconnections: "off"
-        log_error_verbosity: default
-        log_file_mode: "420"
-        log_filename: postgresql-%u.log
-        log_line_prefix: "%t [%p]: [%l-1] %c %x %d %u %a %h"
-        log_lock_waits: "on"
-        log_min_duration_statement: "500"
-        log_rotation_age: 1d
-        log_rotation_size: "0"
-        log_statement: none
-        log_timezone: Asia/Shanghai
-        log_truncate_on_rotation: "on"
-        logging_collector: "on"
-        max_replication_slots: "10"
-        max_standby_archive_delay: 30s
-        max_standby_streaming_delay: 30s
-        max_wal_senders: "10"
-        max_worker_processes: "8"
-        old_snapshot_threshold: "-1"
-        pg_stat_statements.max: "10000"
-        pg_stat_statements.save: "on"
-        pg_stat_statements.track: all
-        pg_stat_statements.track_utility: "off"
-        pgaudit.log: NONE
-        pgaudit.log_catalog: "on"
-        pgaudit.log_client: "off"
-        pgaudit.log_level: log
-        pgaudit.log_parameter: "off"
-        pgaudit.log_relation: "off"
-        pgaudit.log_rows: "off"
-        pgaudit.log_statement: "on"
-        pgaudit.log_statement_once: "off"
-        pgaudit.role: ""
-        random_page_cost: "4"
-        restart_after_crash: "on"
-        shared_preload_libraries: "bg_mon,pg_stat_statements,pgextwlist,pg_auth_mon,set_user,pgaudit,timescaledb,pg_cron,pg_stat_kcache"
-        synchronous_commit: "on"
-        tcp_keepalives_count: "0"
-        tcp_keepalives_idle: "900"
-        tcp_keepalives_interval: "100"
-        temp_buffers: 8MB
-        timezone: Asia/Shanghai
-        track_activity_query_size: 1kB
-        track_io_timing: "off"
-        unix_socket_directories: /var/run/postgresql
-        vacuum_cost_delay: 0ms
-        vacuum_cost_limit: "200"
-        wal_keep_segments: "128"
-        wal_keep_size: 2048MB
-        wal_level: replica
-        wal_log_hints: "on"
-        wal_receiver_status_interval: 10s
-        wal_sender_timeout: 1min
-        wal_writer_delay: 200ms
-        wal_writer_flush_after: 1MB
-        work_mem: 4MB
-
-        autovacuum_work_mem: 128MB
-        autovacuum_max_workers: "3"
-
-        effective_cache_size: "131072"
-
-        maintenance_work_mem: "131072"
-
-        max_parallel_workers_per_gather: "2"
-
-        max_wal_size: "2048"
-
-        max_parallel_maintenance_workers: "2"
-
-        max_parallel_workers: "2"
-
-        shared_buffers: "512MB"
-
-        wal_buffers: "2048"
-
-        max_connections: "192"
-        archive_mode: "always"
     enableLogicalBackup: false
     logicalBackupSchedule: "*/10 * * * *"
     enableConnectionPooler: false

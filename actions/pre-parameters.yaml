@@ -1,0 +1,507 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: pre-pgsql-parameters
+spec:
+  baselineType: "PreAction"
+  actionType: "pre-logging"
+  necessary:
+    # 必填：用于计算 memoryB / shared_buffers / max_connections 等
+    resources:
+      limits:
+        cpu:
+        memory:
+
+    # 可选：用户自定义的 postgresql parameters（会直接渲染到 parameters: 下）
+    # 其中部分 key 若不填，会由模板按 CPU/Memory 自动补齐
+    args:
+      #reboot
+      huge_pages: 'off'
+      dynamic_shared_memory_type: 'posix'
+      max_worker_processes: '8'
+      old_snapshot_threshold: '-1'
+      wal_log_hints: 'on'
+      #  max_connections: '170'
+      #  shared_buffers: '8MB'
+      #  autovacuum_max_workers: '3'
+      shared_preload_libraries: 'bg_mon,pg_stat_statements,pgextwlist,pg_auth_mon,set_user,pgaudit,timescaledb,pg_cron,pg_stat_kcache'
+      listen_addresses: '*'
+      wal_level: 'replica'
+      #  wal_buffers: '-1'
+      #  archive_mode: 'always'
+      max_wal_senders: '10'
+      track_activity_query_size: '1kB'
+      max_replication_slots: '10'
+      hot_standby: 'on'
+      logging_collector: 'on'
+
+      #do not reboot
+      #  log_directory: /pglog
+      work_mem: '4MB'
+      backend_flush_after: '0'
+      log_timezone: 'Asia/Shanghai'
+      temp_buffers: '8MB'
+      wal_writer_delay: '200ms'
+      #  effective_cache_size: '4GB'
+      log_checkpoints: 'on'
+      log_connections: 'off'
+      log_disconnections: 'off'
+      deadlock_timeout: '1s'
+      log_file_mode: '420'
+      log_rotation_age: '1d'
+      log_rotation_size: '0'
+      log_error_verbosity: 'default'
+      autovacuum_vacuum_cost_delay: '2ms'
+      #  lc_numeric: 'en_US.UTF-8'
+      pg_stat_statements.track: 'all'
+      vacuum_cost_delay: '0ms'
+      bgwriter_lru_multiplier: '2'
+      wal_writer_flush_after: '1MB'
+      checkpoint_timeout: '5min'
+      log_min_duration_statement: '500'
+      autovacuum_naptime: '5min'
+      max_standby_streaming_delay: '30s'
+      pg_stat_statements.save: 'on'
+      timezone: 'Asia/Shanghai'
+      #  lc_messages: 'en_US.UTF-8'
+      #  maintenance_work_mem: '64MB'
+      vacuum_cost_limit: '200'
+      wal_sender_timeout: '1min'
+      max_standby_archive_delay: '30s'
+      log_filename: 'postgresql-%u.log'
+      log_line_prefix: '%t [%p]: [%l-1] %c %x %d %u %a %h'
+      pg_stat_statements.track_utility: 'off'
+      tcp_keepalives_count: '0'
+      synchronous_commit: 'on'
+      unix_socket_directories: '/var/run/postgresql'
+      #  max_wal_size: '1GB'
+      checkpoint_flush_after: '256kB'
+      random_page_cost: '4'
+      fsync: 'on'
+      #  archive_command: 'cp %p /pgarch/%f'
+      log_autovacuum_min_duration: '0'
+      tcp_keepalives_idle: '900'
+      log_lock_waits: 'on'
+      autovacuum: 'on'
+      #  lc_monetary: 'en_US.UTF-8'
+      bgwriter_flush_after: '256'
+      restart_after_crash: 'on'
+      pg_stat_statements.max: '10000'
+      full_page_writes: 'on'
+      checkpoint_completion_target: '0.9'
+      wal_keep_segments: '128'
+      datestyle: 'iso, mdy'
+      #  lc_time: 'en_US.UTF-8'
+      tcp_keepalives_interval: '100'
+      bgwriter_delay: '200ms'
+      bgwriter_lru_maxpages: '100'
+      #  max_parallel_workers_per_gather: '2'
+      autovacuum_vacuum_cost_limit: '-1'
+      idle_in_transaction_session_timeout: '600000'
+      default_text_search_config: 'pg_catalog.english'
+      commit_delay: '0'
+      wal_receiver_status_interval: '10s'
+      log_destination: 'csvlog'
+      hot_standby_feedback: 'off'
+      constraint_exclusion: 'partition'
+      log_truncate_on_rotation: 'on'
+      track_io_timing: 'off'
+      wal_keep_size: '2048MB'
+      log_statement: 'none'
+      archive_command: '/bin/true'
+      #  bg_mon_port: '8080'
+      # 保留时长，默认为一天, 单位：d-天、h-小时、m-分
+      #  harmonycloud_archive_retention_time: 7d
+      # 保留归档日志最大存储量,至少保留16M
+      #  harmonycloud_archive_max_size: 10G
+      pgaudit.log: 'NONE'
+      pgaudit.log_catalog: 'on'
+      pgaudit.log_client: 'off'
+      pgaudit.log_level: 'log'
+      pgaudit.log_parameter: 'off'
+      pgaudit.log_relation: 'off'
+      pgaudit.log_rows: 'off'
+      pgaudit.log_statement: 'on'
+      pgaudit.log_statement_once: 'off'
+      pgaudit.role: ''
+
+    # 可选：额外参数，直接追加到 parameters: 下（同 args，一般是 map）
+    additionArgs: { }
+    # example_key: "example_value"
+
+    # 可选：用于推导 log_directory / archive_command
+    customVolumes:
+    #          - name: pgdb
+    #            mountPath: /pgdb
+    #            targetContainers:
+    #              - postgres
+    #            storageClass: local-path
+    #            volumeSize: 1G
+    #            hostPath: /pgdb
+    #          - name: pgwal
+    #            mountPath: /pgwal
+    #            targetContainers:
+    #              - postgres
+    #            storageClass: local-path
+    #            volumeSize: 1G
+    #            hostPath: /pgwal
+    #          - name: pglog
+    #            mountPath: /pglog
+    #            targetContainers:
+    #              - postgres
+    #            storageClass: local-path
+    #            volumeSize: 1G
+    #            hostPath: /pglog
+    #          - name: pgarch
+    #            mountPath: /pgarch
+    #            targetContainers:
+    #              - postgres
+    #            storageClass: local-path
+    #            volumeSize: 1G
+    #            hostPath: /pgarch
+    #          - name: pgextension
+    #            mountPath: /pgextension
+    #            targetContainers:
+    #              - postgres
+    #            storageClass: local-path
+    #            volumeSize: 1G
+    #            hostPath: /pgextension
+
+    # 可选：用于推导 bg_mon.port / port
+    customEnvs:
+      TZ: "Asia/Shanghai"
+      # 全量备份支持通过BASE_BACKUP方式备份
+      HBA_BASE_BACKUP_FOR_WALG: "true"
+      # 覆盖PATH变量，指定pgsql版本，默认使用对应版本的pg工具
+      PATH: "/usr/lib/postgresql/$(PGVERSION)/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+      #  配置从备份扩容参数
+      #  USE_WALE: "True"
+      #  WALG_S3_PREFIX: "s3://shjtest/postgresql/test_pg-ttx-z/16.1"
+      #  AWS_ENDPOINT: "http://10.10.102.125:32009"
+      #  AWS_ACCESS_KEY_ID: "minio"
+      #  AWS_SECRET_ACCESS_KEY: "Hc@Cloud01"
+      #  AWS_S3_FORCE_PATH_STYLE: "true"
+      #  WALE_BACKUP_THRESHOLD_MEGABYTES: "102400"
+      #  WALE_BACKUP_THRESHOLD_PERCENTAGE: "500"
+      #  PGPORT: "5432"
+      #  APIPORT: "8008"
+      #  EXPORTERPORT: "9187"
+      #  BGMONPORT: "8080"
+      #  key: "value"
+
+    # 可选：决定 archive_mode
+    activeActive: false
+
+  steps:
+    - name: logging
+      type: "KubectlEdit" # KubectlGet、KubectlEdit、KubectlExec、Exec、HTTP
+      cue: |
+        {{- define "pgsql.cal.memory" -}}
+            {{- $memory := regexFind "[0-9]*[.]*[0-9]*" .Necessary.resources.limits.memory }}
+            {{- $memoryB := 0 }}
+        
+            {{- if contains "." $memory }}
+                {{- $memoryLs := regexSplit "\\." ($memory | toString) -1 }}
+                {{- $memoryInt := index $memoryLs 0 }}
+                {{- $memoryDecimal := index $memoryLs 1 }}
+                {{- $memoryDecimalLen := len $memoryDecimal }}
+                {{- $memoryDecimalDigit := 1 }}
+                {{- range untilStep 0 $memoryDecimalLen 1 }}
+                {{- $memoryDecimalDigit = mul $memoryDecimalDigit 10 }}
+            {{- end }}
+            {{- if contains "GI" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = add (mul ($memoryInt | int) 1024 1024 1024) (div (mul ($memoryDecimal | int) 1024 1024 1024) $memoryDecimalDigit) }}
+            {{- else if contains "G" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = add (mul ($memoryInt | int) 1000 1000 1000) (div (mul ($memoryDecimal | int) 1000 1000 1000) $memoryDecimalDigit) }}
+            {{- else if contains "MI" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = add (mul ($memoryInt | int) 1024 1024) (div (mul ($memoryDecimal | int) 1024 1024) $memoryDecimalDigit) }}
+            {{- else if contains "M" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = add (mul ($memoryInt | int) 1000 1000) (div (mul ($memoryDecimal | int) 1000 1000) $memoryDecimalDigit) }}
+            {{- end }}
+            {{- else }}
+            {{- if contains "GI" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = mul $memory 1024 1024 1024 }}
+            {{- else if contains "G" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = mul $memory 1000 1000 1000 }}
+            {{- else if contains "MI" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = mul $memory 1024 1024 }}
+            {{- else if contains "M" (upper .Necessary.resources.limits.memory) }}
+                {{- $memoryB = mul $memory 1000 1000 }}
+            {{- end }}
+            {{- end }}
+        
+            {{- printf "%d" $memoryB }}
+        {{- end }}
+        
+        {{- define "pgsql.cal.sharedBuffers" -}}
+            {{- $sharedBuffers := 0 }}
+        
+            {{- if .Necessary.args.shared_buffers }}
+                {{- if contains "GI" (upper .Necessary.args.shared_buffers) }}
+                    {{- $sharedBuffers = mul (regexFind "[0-9]*" .Necessary.args.shared_buffers) 1024 }}
+                {{- else if contains "G" (upper .Necessary.args.shared_buffers) }}
+                    {{- $sharedBuffers = mul (regexFind "[0-9]*" .Necessary.args.shared_buffers) 1000 }}
+                {{- else }}
+                    {{- $sharedBuffers = regexFind "[0-9]*" .Necessary.args.shared_buffers }}
+                {{- end }}
+            {{- end }}
+        
+            {{- if not .Necessary.args.shared_buffers -}}
+                {{- $sharedBuffers = div (div (div (include "pgsql.cal.memory" .) 4) 1024) 1024 }}
+            {{- end }}
+        
+            {{- printf "%d" $sharedBuffers }}
+        {{- end }}
+        
+        {{- define "pgsql.cal.workMem" -}}
+            {{- $workMem := 4 }}
+        
+            {{- if .Necessary.args.work_mem }}
+                {{- if contains "GI" (upper .Necessary.args.work_mem) }}
+                    {{- $workMem = mul (regexFind "[0-9]*" .Necessary.args.work_mem) 1024 | int }}
+                {{- else if contains "G" (upper .Necessary.args.work_mem) }}
+                    {{- $workMem = mul (regexFind "[0-9]*" .Necessary.args.work_mem) 1000 | int }}
+                {{- else }}
+                    {{- $workMem = regexFind "[0-9]*" .Necessary.args.work_mem | int }}
+                {{- end }}
+            {{- end }}
+        
+            {{- printf "%d" $workMem }}
+        {{- end }}
+        
+        {{- define "pgsql.cal.maxConnections" -}}
+            {{- $memoryB := (include "pgsql.cal.memory" .) | int }}
+            {{- $sharedBuffers := (include "pgsql.cal.sharedBuffers" .) | int }}
+            {{- $workMem := (include "pgsql.cal.workMem" .) | int }}
+            {{- $maxConn := max (div (div (sub (div (div $memoryB 1024) 1024) $sharedBuffers) $workMem) 2) 170 }}
+        
+            {{- printf "%d" $maxConn }}
+        {{- end }}
+        
+        {{- define "pgsql.maxConnections" -}}
+            {{- $pgMaxConnections := (include "pgsql.cal.maxConnections" .) | int }}
+            {{- if .Necessary.args.max_connections -}}
+            {{- $pgMaxConnections = .Necessary.args.max_connections | int }}
+            {{- end }}
+        
+            {{- printf "%d" $pgMaxConnections }}
+        {{- end }}
+        
+        
+        {{- define "pgsql.parameters" -}}
+        parameters:
+        {{- with .Necessary.args }}
+        {{- toYaml . | nindent 2 -}}
+        {{- end }}
+        {{- include "pgsql.addParameters" . | nindent 2 -}}
+        {{- with .Necessary.additionArgs }}
+        {{- toYaml . | nindent 2 -}}
+        {{- end }}
+        {{- end }}
+        
+        {{- define "pgsql.addParameters" -}}
+        {{- $cpu := regexFind "[0-9]*[.]*[0-9]*" (toString .Necessary.resources.limits.cpu) }}
+        
+        {{- if contains "m" (lower (toString .Necessary.resources.limits.cpu)) }}
+        {{- $cpuInt := ($cpu | int) }}
+        {{- if contains "." $cpu }}
+        {{- $cpuLs := regexSplit "\\." ($cpu | toString) -1 }}
+        {{- $cpuInt = index $cpuLs 0 }}
+        {{- $cpuDecimal := index $cpuLs 1 }}
+        {{- if gt ($cpuDecimal | int) 0 }}
+        {{- $cpuInt = add $cpuInt 1 }}
+        {{- end }}
+        {{- end }}
+        
+        {{- if lt $cpuInt 1000  }}
+        {{- $cpu = 1 }}
+        {{- else }}
+        {{- if gt (mod $cpuInt 1000) 0  }}
+        {{- $cpu = printf "%d%s%s" (div $cpuInt 1000) "." ((mod $cpuInt 1000)| toString) }}
+        {{- else }}
+        {{- $cpu = (div $cpuInt 1000) | toString }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        
+        {{/*
+        autovacuum
+        autovacuum_work_mem——{GREATEST(DBInstanceMemory/65536, 131072)},单位为KB
+        autovacuum_max_workers——{LEAST(GREATEST(DBInstanceMemory/17179869184, 3), 10)}
+        */}}
+        {{- if (toString .Necessary.args.autovacuum | eq "on") }}
+        {{- if not .Necessary.args.autovacuum_work_mem -}}
+        autovacuum_work_mem: {{ div (max (div (include "pgsql.cal.memory" .) 65536) 131072) 1024 -}}MB
+        {{ end }}
+        {{- if not .Necessary.args.autovacuum_max_workers -}}
+        autovacuum_max_workers: "{{- min (max (div (include "pgsql.cal.memory" .) 17179869184) 3) 10 -}}"
+        {{- end }}
+        {{- end }}
+        
+        {{/*
+        effective_cache_size——{DBInstanceMemory/16384},单位为8KB
+        */}}
+        {{- if not .Necessary.args.effective_cache_size -}}
+        effective_cache_size: "{{- div (include "pgsql.cal.memory" .) 16384 -}}"
+        {{- end }}
+        
+        {{/*
+        maintenance_work_mem——{LEAST(DBInstanceMemory/16384, 4194304)},单位为KB
+        */}}
+        {{- if not .Necessary.args.maintenance_work_mem -}}
+        maintenance_work_mem: "{{- min (div (include "pgsql.cal.memory" .) 16384) 4194304 -}}"
+        {{- end }}
+        
+        {{/*
+        max_parallel_workers_per_gather——{GREATEST(DBInstanceCPU/2, 2)}
+        */}}
+        {{- if not .Necessary.args.max_parallel_workers_per_gather -}}
+        {{- $cpuInt := ($cpu | int) }}
+        {{- if contains "." ($cpu | toString) }}
+        {{- $cpuLs := regexSplit "\\." ($cpu | toString) -1 }}
+        {{- $cpuInt = index $cpuLs 0 }}
+        {{- $cpuDecimal := index $cpuLs 1 }}
+        {{- if gt ($cpuDecimal | int) 0 }}
+        {{- $cpuInt = add ($cpuInt | int) 1 }}
+        {{- end }}
+        {{- end }}
+        {{- $cpuInt = ($cpuInt | int) }}
+        {{- if le $cpuInt 4 -}}
+        max_parallel_workers_per_gather: "2"
+        {{- else }}
+        {{- if gt (mod $cpuInt 2) 0 -}}
+        max_parallel_workers_per_gather: "{{- add (max (div $cpuInt 2) 2) 1 -}}"
+        {{- else }}
+        max_parallel_workers_per_gather: "{{- max (div $cpuInt 2) 2 -}}"
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        
+        
+        {{/*
+        max_wal_size——{{LEAST(GREATEST(DBInstanceMemory/2097152, 2048), 16384)}，单位为MB
+        */}}
+        {{- if not .Necessary.args.max_wal_size -}}
+        max_wal_size: "{{- min (max (div (include "pgsql.cal.memory" .) 2097152) 2048) 16384 -}}"
+        {{- end }}
+        
+        
+        {{/*
+        max_parallel_maintenance_workers——{GREATEST(DBInstanceCPU/2, 2)}
+        */}}
+        {{- if not .Necessary.args.max_parallel_maintenance_workers -}}
+        {{- $cpuInt := ($cpu | int) }}
+        {{- if contains "." ($cpu | toString) }}
+        {{- $cpuLs := regexSplit "\\." ($cpu | toString) -1 }}
+        {{- $cpuInt = index $cpuLs 0 }}
+        {{- $cpuDecimal := index $cpuLs 1 }}
+        {{- if gt ($cpuDecimal | int) 0 }}
+        {{- $cpuInt = add ($cpuInt | int) 1 }}
+        {{- end }}
+        {{- end }}
+        {{- $cpuInt = ($cpuInt | int) }}
+        {{- if le $cpuInt 4 -}}
+        max_parallel_maintenance_workers: "2"
+        {{- else }}
+        {{- if gt (mod $cpuInt 2) 0 -}}
+        max_parallel_maintenance_workers: "{{- add (max (div $cpuInt 2) 2) 1 -}}"
+        {{- else }}
+        max_parallel_maintenance_workers: "{{- max (div $cpuInt 2) 2 -}}"
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        
+        {{/*
+        max_parallel_workers——{GREATEST(DBInstanceCPU*3/4, 2)}
+        */}}
+        {{- if not .Necessary.args.max_parallel_workers -}}
+        max_parallel_workers: "{{- max (div (mul $cpu 3) 4) 2 -}}"
+        {{- end }}
+        
+        
+        {{/*
+        shared_buffers——{DBInstanceMemory/4}，单位为GB
+        */}}
+        {{- if not .Necessary.args.shared_buffers -}}
+        shared_buffers: "{{- max (include "pgsql.cal.sharedBuffers" .) 128 -}}MB"
+        {{- end }}
+        
+        
+        {{/*
+        wal_buffers——{LEAST(GREATEST(DBInstanceMemory/2097152, 2048), 16384)}，单位为8KB
+        */}}
+        {{- if not .Necessary.args.wal_buffers -}}
+        wal_buffers: "{{- min (max (div (include "pgsql.cal.memory" .) 2097152) 2048) 16384 -}}"
+        {{- end }}
+        
+        
+        {{/*
+        max_connections——{LEAST(GREATEST((DBInstanceMemory-shared_buffers)/work_mem/2, 170)}
+        */}}
+        {{- if not .Necessary.args.max_connections -}}
+        max_connections: "{{- (include "pgsql.maxConnections" .) -}}"
+        {{- end }}
+        
+        
+        {{- if not .Necessary.args.log_directory -}}
+        {{- if .Necessary.customVolumes }}
+        {{- range .Necessary.customVolumes }}
+        {{- if eq (get . "name") "pglog" }}
+        log_directory: "{{- get . "mountPath" -}}"
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        
+        {{- if not .Necessary.args.bg_mon_port -}}
+        {{- with .Necessary.customEnvs }}
+        {{- if get . "BGMONPORT" }}
+        bg_mon.port: "{{- get . "BGMONPORT" -}}"
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        
+        {{- if not .Necessary.args.port -}}
+        {{- with .Necessary.customEnvs }}
+        {{- if get . "PGPORT" }}
+        port: "{{- get . "PGPORT" -}}"
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        
+        {{- if .Necessary.activeActive }}
+        archive_mode: "always"
+        {{- else }}
+        archive_mode: "on"
+        {{- end }}
+        
+        {{- if .Necessary.customVolumes }}
+        {{- range .Necessary.customVolumes }}
+        {{- if eq (get . "name") "pgarch" }}
+        archive_command: "ulimit -c 0 && cp %p {{ get . "mountPath" -}}/%f;chmod 604 {{ get . "mountPath" -}}/%f"
+        {{- end }}
+        {{- end }}
+        {{- end }}
+        
+        {{- end }}
+        output: {
+          spec: parameters.spec
+        }
+        parameters: {
+          spec: {
+            parameters: {
+              postgresql: {
+                {{- $pgsqlParameters := (include "pgsql.parameters" . | fromYaml) -}}
+                {{- with $pgsqlParameters.parameters }}
+                parameters: {{ toCue . }}
+                {{- end }}
+              }
+            }
+          }
+          resource: {
+            apiversion: "middleware.cn/v1"
+            kind: "Middleware"
+            name: "{{ .Globe.Name }}"
+            namespace: "{{ .Globe.Namespace }}"
+          }
+        }
