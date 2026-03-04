@@ -1,7 +1,8 @@
 middlewareDefinition: postgresql-standalone
 values:
   - name: postgresql
-    path: spec|parameters|postgresql|parameters
+    #path: spec|parameters|postgresql|parameters
+    path: spec|preActions|pre-pgsql-parameters|args
     parameters:
       - listen_addresses:
           - name: default
