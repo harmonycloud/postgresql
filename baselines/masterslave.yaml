@@ -42,8 +42,8 @@ spec:
         # 必填：用于计算 memoryB / shared_buffers / max_connections 等
         resources:
           limits:
-            cpu: '"{{ .Necessary.resource.postgresql.limits.cpu }}"'
-            memory: '"{{ .Necessary.resource.postgresql.limits.memory }}"'
+            cpu: "{{ .Necessary.resource.postgresql.limits.cpu }}"
+            memory: "{{ .Necessary.resource.postgresql.limits.memory }}"
 
         # 可选：用户自定义的 postgresql parameters（会直接渲染到 parameters: 下）
         # 其中部分 key 若不填，会由模板按 CPU/Memory 自动补齐
