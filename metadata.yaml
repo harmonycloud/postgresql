@@ -1,5 +1,5 @@
 name: PostgreSQL # Middleware type
-version: 2.5.2-1.5.1 # Package version
+version: 2.5.2-1.5.2 # Package version
 app:
   version: # Supported middleware versions
     - "16.1"
@@ -35,3 +35,5 @@ changes: |
     2026.1.20: 添加字符集配置
     2026.1.26: 去除存储大小错误提示
     2026.1.27: 中间件密码运行使用特殊字符/ ~ % _ . ^ + = - [ ] :
+  2.5.2-1.5.2:
+    2026.03.12: 修复监控告警规则模版缩进问题
