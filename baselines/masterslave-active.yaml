@@ -22,15 +22,34 @@ spec:
           memory: '{"type":"string","label":"Memory","required":true,"description":"Please enter a custom quota, the unit is `Gi`","placeholder":"Please enter a custom quota, the unit is `Gi`","default":"4","pattern":"^(?!0$)(?!0\\d)\\d+(\\.\\d)?$","min":0.1}'
         replicas: '{"type":"int","label":"Replicas","required":true,"description":"The number of instances you entered is invalid. The valid range for the number of instances is 2 to 4. Please adjust and resubmit.","default":2,"pattern":"^[2-4]$","placeholder":"Please enter the number of instances","min":2,"max":4}'
         volumes: ""
+#    password: |
+#      {
+#        "type": "password",
+#        "label": "AdminPassword",
+#        "required": true,
+#        "description": "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] :\", with a length between 8 and 32 characters.",
+#        "placeholder": "Enter your admin password",
+#        "pattern": "^[A-Za-z0-9~_./%^+=:\\-\\[\\]]{8,32}$"
+#       }
     password: |
       {
         "type": "password",
         "label": "AdminPassword",
         "required": true,
-        "description": "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] :\", with a length between 8 and 32 characters.",
-        "placeholder": "Enter your admin password",
-        "pattern": "^[A-Za-z0-9~_./%^+=:\\-\\[\\]]{8,32}$"
-       }
+        "patterns": [
+          {
+            "pattern": "^[A-Za-z0-9~_./%^+=:\\-\\[\\],]+$",
+            "description": "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] : ,\""
+          },
+          {
+            "pattern": "^.{8,32}$",
+            "description": "Password length must be between 8 and 32 characters"
+          }
+        ],
+        "pattern": "^[A-Za-z0-9~_./%^+=:\\-\\[\\],]*$",
+        "description": "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] : ,\"",
+        "placeholder": "Enter your admin password"
+      }
     version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
     locale: '{"type":"enum","label":"Locale","options":"en_US.UTF-8,zh_CN.UTF-8,zh_TW.UTF-8","required":true,"description":"Please enter the locale","placeholder":"Please enter the locale","default":"zh_CN.UTF-8"}'
     characterSet: '{"type":"enum","label":"Character Set","options":"UTF8","required":true,"description":"Please enter the character set","placeholder":"Please enter the character set","default":"UTF8"}'
