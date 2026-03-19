@@ -30,8 +30,8 @@ description:
     name-zh: "请输入由英文字母、数字或特殊字符“/ ~ % _ . ^ + = - [ ] :”组成且长度在8-32个字符范围内的密码信息"
   - name: "Please enter the IP of the Slave node"
     name-zh: "请输入从节点的IP地址"
-  - name: "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] : ,\""
-    name-zh: "由英文字母、数字或特殊字符“/ ~ % _ . ^ + = - [ ] : ,”组成的密码信息"
+  - name: "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] : \""
+    name-zh: "由英文字母、数字或特殊字符“/ ~ % _ . ^ + = - [ ] : ”组成的密码信息"
   - name: "Password length must be between 8 and 32 characters"
     name-zh: "长度需要8-32之间"
 
