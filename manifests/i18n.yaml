@@ -50,7 +50,7 @@ placeholder:
     name-zh: "请输入从节点的IP地址"
 
 label:
-  - name: "AdminPassword"
+  - name: "Administrator password"
     name-zh: "管理员账号密码"
   - name: "Memory"
     name-zh: "内存"
