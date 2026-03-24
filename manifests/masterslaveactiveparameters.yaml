@@ -1,7 +1,6 @@
 middlewareDefinition: postgresql-master-slave-active
 values:
   - name: postgresql
-   # path: spec|parameters|postgresql|parameters
     path: spec|preActions|pre-pgsql-parameters|parameters|args
     parameters:
       - listen_addresses:
@@ -24,7 +23,7 @@ values:
             value: The max connections.
       - tcp_keepalives_idle:
           - name: default
-            value: 900
+            value: '900'
           - name: isReboot
             value: n
           - name: range
@@ -33,7 +32,7 @@ values:
             value: The tcp keepalives idle.
       - tcp_keepalives_interval:
           - name: default
-            value: 100
+            value: '100'
           - name: isReboot
             value: n
           - name: range
@@ -42,7 +41,7 @@ values:
             value: The tcp keepalives interval.
       - tcp_keepalives_count:
           - name: default
-            value: 0
+            value: '0'
           - name: isReboot
             value: n
           - name: range
@@ -123,7 +122,7 @@ values:
             value: The vacuum cost delay.
       - vacuum_cost_limit:
           - name: default
-            value: 200
+            value: '200'
           - name: isReboot
             value: n
           - name: range
@@ -141,7 +140,7 @@ values:
             value: The bgwriter delay.
       - bgwriter_lru_maxpages:
           - name: default
-            value: 100
+            value: '100'
           - name: isReboot
             value: n
           - name: range
@@ -150,7 +149,7 @@ values:
             value: The bgwriter lru maxpages.
       - bgwriter_lru_multiplier:
           - name: default
-            value: 2
+            value: '2'
           - name: isReboot
             value: n
           - name: range
@@ -159,7 +158,7 @@ values:
             value: The bgwriter lru multiplier.
       - bgwriter_flush_after:
           - name: default
-            value: 256
+            value: '256'
           - name: isReboot
             value: n
           - name: range
@@ -168,7 +167,7 @@ values:
             value: The bgwriter flush after, a multiple of 8 KB(*8kB).
       - max_worker_processes:
           - name: default
-            value: 8
+            value: '8'
           - name: isReboot
             value: y
           - name: range
@@ -195,7 +194,7 @@ values:
             value: The max parallel workers.
       - old_snapshot_threshold:
           - name: default
-            value: -1
+            value: '-1'
           - name: isReboot
             value: y
           - name: range
@@ -204,7 +203,7 @@ values:
             value: The old snapshot threshold, the unit is min.
       - backend_flush_after:
           - name: default
-            value: 0
+            value: '0'
           - name: isReboot
             value: n
           - name: range
@@ -285,7 +284,7 @@ values:
             value: The wal writer flush after, a multiple of 8 KB(*8kB).
       - commit_delay:
           - name: default
-            value: 0
+            value: '0'
           - name: isReboot
             value: n
           - name: range
@@ -355,24 +354,6 @@ values:
             value: [ 0kB-2MB ]
           - name: describe
             value: The checkpoint flush after,a multiple of 8 KB, version >= 9.6.
-      #  - archive_mode:
-      #      - name: default
-      #        value: 'on'
-      #      - name: isReboot
-      #        value: y
-      #      - name: range
-      #        value: [always|on|off]
-      #      - name: describe
-      #        value: The archive mode.
-      #  - archive_command:
-      #      - name: default
-      #        value: "/bin/true"
-      #      - name: isReboot
-      #        value: y
-      #      - name: range
-      #        value: [/bin/true]
-      #      - name: describe
-      #        value: The archive command.
       - harmonycloud_archive_retention_time:
           - name: default
             value: "7d"
@@ -382,33 +363,15 @@ values:
             value: [ 1h-30d ]
           - name: describe
             value: The harmonycloud archive retention time.This parameter takes effect after incremental backup is enabled.
-      #  - harmonycloud_archive_max_size:
-      #      - name: default
-      #        value: ""
-      #      - name: isReboot
-      #        value: n
-      #      - name: range
-      #        value: [16M-10G]
-      #      - name: describe
-      #        value: The harmonycloud archive max size.
       - max_wal_senders:
           - name: default
-            value: 10
+            value: '10'
           - name: isReboot
             value: y
           - name: range
             value: [ 3-262143 ]
           - name: describe
             value: The max wal senders.
-      #  - wal_keep_segments:
-      #      - name: default
-      #        value: 128
-      #      - name: isReboot
-      #        value: n
-      #      - name: range
-      #        value: [0-2147483647]
-      #      - name: describe
-      #        value: The wal keep segments, version < 12.
       - wal_sender_timeout:
           - name: default
             value: 1min
@@ -420,22 +383,13 @@ values:
             value: The wal sender timeout.
       - max_replication_slots:
           - name: default
-            value: 10
+            value: '10'
           - name: isReboot
             value: y
           - name: range
             value: [ 4-262143 ]
           - name: describe
             value: The max replication slots.
-      #  - hot_standby:
-      #      - name: default
-      #        value: 'on'
-      #      - name: isReboot
-      #        value: y
-      #      - name: range
-      #        value: [on|off]
-      #      - name: describe
-      #        value: The hot standby.
       - max_standby_archive_delay:
           - name: default
             value: 30s
@@ -474,7 +428,7 @@ values:
             value: The hot standby feedback.
       - random_page_cost:
           - name: default
-            value: 4
+            value: '4'
           - name: isReboot
             value: n
           - name: range
@@ -528,7 +482,7 @@ values:
             value: The log filename.
       - log_file_mode:
           - name: default
-            value: 420
+            value: '420'
           - name: isReboot
             value: y
           - name: range
@@ -591,7 +545,7 @@ values:
             value: The log disconnections.
       - log_min_duration_statement:
           - name: default
-            value: 500
+            value: '500'
           - name: isReboot
             value: n
           - name: range
@@ -645,7 +599,7 @@ values:
             value: The autovacuum.
       - log_autovacuum_min_duration:
           - name: default
-            value: 0
+            value: '0'
           - name: isReboot
             value: n
           - name: range
@@ -690,7 +644,7 @@ values:
             value: The autovacuum vacuum cost delay.
       - autovacuum_vacuum_cost_limit:
           - name: default
-            value: -1
+            value: '-1'
           - name: isReboot
             value: n
           - name: range
@@ -699,7 +653,7 @@ values:
             value: The autovacuum vacuum cost limit.
       - idle_in_transaction_session_timeout:
           - name: default
-            value: 600000
+            value: '600000'
           - name: isReboot
             value: n
           - name: range
@@ -816,7 +770,7 @@ values:
             value: The track activity query size.
       - pg_stat_statements.max:
           - name: default
-            value: 10000
+            value: '10000'
           - name: isReboot
             value: y
           - name: range
