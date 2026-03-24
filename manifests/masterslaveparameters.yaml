@@ -2,7 +2,7 @@ middlewareDefinition: postgresql-master-slave
 values:
   - name: postgresql
    # path: spec|parameters|postgresql|parameters
-    path: spec|preActions|pre-pgsql-parameters|args
+    path: spec|preActions|parameters|pre-pgsql-parameters|args
     parameters:
       - listen_addresses:
           - name: default
