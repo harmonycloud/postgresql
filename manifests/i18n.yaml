@@ -45,13 +45,13 @@ placeholder:
   - name: "Please select storage"
     name-zh: "请选择存储"
   - name: "Enter your admin password"
-    name-zh: "输入管理员账户密码"
+    name-zh: "请输入管理员账户密码"
   - name: "Please enter the IP of the Slave node"
     name-zh: "请输入从节点的IP地址"
 
 label:
   - name: "Administrator password"
-    name-zh: "管理员账号密码"
+    name-zh: "管理员账户密码"
   - name: "Memory"
     name-zh: "内存"
   - name: "Replicas"
