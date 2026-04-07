@@ -18,6 +18,6 @@ spec:
           - "{{ .Globe.MiddlewareName }}"
           - "-n"
           - "{{ .Globe.Namespace }}"
-          - "--type=json"
+          - "--type=merge"
           - "-p"
-          - '[{"op":"replace","path":"/spec/necessary/resource/postgresql/replicas","value":0}]'
+          - '''{"spec":{"necessary":{"resource":{"postgresql":{"replicas":0}}}}}'''
