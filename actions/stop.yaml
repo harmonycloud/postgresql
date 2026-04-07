@@ -10,25 +10,14 @@ spec:
   necessary:
   steps:
     - name: stop
-      type: "KubectlEdit"
-      cue: |
-        output: {
-          spec: parameters.spec
-        }
-        parameters: {
-          spec: {
-            necessary: {
-              resource: {
-                postgresql: {
-                  replicas: 0
-                }
-              }
-            }
-          }
-          resource: {
-            apiversion: "middleware.cn/v1"
-            kind: "Middleware"
-            name: "{{ .Globe.Name }}"
-            namespace: "{{ .Globe.Namespace }}"
-          }
-        }
+      cmd:
+        command:
+          - "kubectl"
+          - "patch"
+          - "middleware"
+          - "{{ .Globe.MiddlewareName }}"
+          - "-n"
+          - "{{ .Globe.Namespace }}"
+          - "--type=json"
+          - "-p"
+          - '[{"op":"replace","path":"/spec/necessary/resource/postgresql/replicas","value":0}]'
