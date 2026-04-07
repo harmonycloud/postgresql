@@ -43,8 +43,8 @@ dependencies:
   - component: kubernetes
     required: true
     versionRanges:
-      - minVersion: "1.2.0"
-        maxVersion: "1.3.0"
+      - minVersion: "1.27.0"
+        maxVersion: "1.31.0"
     description: "测试用依赖：要求 Kubernetes 版本 >= 1.2.0 且 < 1.3.0"
   - component: test
     required: false
