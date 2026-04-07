@@ -1,5 +1,5 @@
 name: PostgreSQL # Middleware type
-version: 2.8.2-1.0.1 # Package version
+version: 2.8.2-1.1.0 # Package version
 app:
   version: # Supported middleware versions
     - "16.1"
@@ -39,6 +39,8 @@ changes: |
     2026.3.4: 适配 2.8.2
               修复clusterRole名称和helm不同的问题
               修复参数没有动态渲染的问题
+  2.8.2-1.1.0
+    2026.4.7: 优化主从版实例数配置描述
 dependencies:
   - component: kubernetes
     required: true

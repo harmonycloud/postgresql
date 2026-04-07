@@ -22,6 +22,8 @@ description:
     name-zh: "请输入自定义配额,单位为Gi"
   - name: "The number of instances you entered is invalid. The valid range for the number of instances is 2 to 4. Please adjust and resubmit."
     name-zh: "当前输入的实例数不符合规范，实例数的有效范围为 2 - 4，请调整后再次提交"
+  - name: "Please enter the number of instances (2-4)"
+    name-zh: "请输入2-4范围内的实例数"
   - name: "Please enter the storage size"
     name-zh: "请输入存储大小"
   - name: "Please select storage"
@@ -48,6 +50,8 @@ placeholder:
     name-zh: "请输入管理员账户密码"
   - name: "Please enter the IP of the Slave node"
     name-zh: "请输入从节点的IP地址"
+  - name: "Please enter the number of instances (2-4)"
+    name-zh: "请输入2-4范围内的实例数"
 
 label:
   - name: "Administrator password"
