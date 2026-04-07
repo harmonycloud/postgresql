@@ -14,7 +14,7 @@ spec:
         command:
           - "kubectl"
           - "patch"
-          - "middleware"
+          - "mid"
           - "{{ .Globe.MiddlewareName }}"
           - "-n"
           - "{{ .Globe.Namespace }}"
