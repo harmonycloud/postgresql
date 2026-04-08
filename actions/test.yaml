@@ -1,0 +1,43 @@
+apiVersion: middleware.cn/v1
+kind: MiddlewareActionBaseline
+metadata:
+  name: testAction
+  annotations:
+    alias: "Test Sleep 3 Steps With Output"
+spec:
+  baselineType: "NormalAction"
+  actionType: "test"
+  necessary:
+  steps:
+    # 步骤1：sleep 20秒，输出指定文字
+    - name: step1-sleep
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - |
+            sleep 20
+            echo "step1: sleep 20 seconds successfully completed"
+
+    # 步骤2：sleep 20秒，输出指定文字
+    - name: step2-sleep
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - |
+            sleep 20
+            echo "step2: sleep 20 seconds successfully completed"
+
+    # 步骤3：sleep 20秒，输出指定文字
+    - name: step3-sleep
+      output:
+        type: "string"
+        expose: true
+      cmd:
+        command:
+          - |
+            sleep 20
+            echo "step3: sleep 20 seconds successfully completed"
