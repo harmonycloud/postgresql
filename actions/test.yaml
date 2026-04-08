@@ -1,7 +1,7 @@
 apiVersion: middleware.cn/v1
 kind: MiddlewareActionBaseline
 metadata:
-  name: testAction
+  name: testaction
   annotations:
     alias: "Test Sleep 3 Steps With Output"
 spec:
