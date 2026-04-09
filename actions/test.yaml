@@ -5,7 +5,7 @@ metadata:
   annotations:
     alias: "Test Sleep 3 Steps With Output"
 spec:
-  baselineType: "NormalAction"
+  baselineType: "OpsAction"
   actionType: "test"
   necessary:
   steps:
