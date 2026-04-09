@@ -8,6 +8,8 @@ spec:
   baselineType: "OpsAction"
   actionType: "test"
   necessary:
+    test1: '{"type":"string","label":"测试字段1","required":true,"placeholder":"测试字段1"}'
+    test2: '{"type":"boolean","label":"测试字段2","required":true,"placeholder":"测试字段2"}'
   steps:
     # 步骤1：sleep 20秒，输出指定文字
     - name: step1-sleep
