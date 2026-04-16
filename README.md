@@ -209,6 +209,19 @@ monitor:
 4. Perform a rolling restart or upgrade
 5. Validate that the upgrade succeeded
 
+## Related Projects
+
+| Project | Description |
+|---------|-------------|
+| [OpenSaola Operator](https://github.com/harmonycloud/opensaola) | Core Kubernetes operator for middleware lifecycle management |
+| [saola-cli](https://github.com/harmonycloud/saola-cli) | Command-line tool for middleware management |
+| [MySQL](https://github.com/harmonycloud/mysql) | MySQL database package |
+| [Kafka](https://github.com/harmonycloud/kafka) | Apache Kafka streaming platform package |
+| [Redis](https://github.com/harmonycloud/redis) | Redis in-memory data store package |
+| [Elasticsearch](https://github.com/harmonycloud/elasticsearch) | Elasticsearch search engine package |
+| [ZooKeeper](https://github.com/harmonycloud/zookeeper) | Apache ZooKeeper coordination service package |
+| [RabbitMQ](https://github.com/harmonycloud/rabbitmq) | RabbitMQ message broker package |
+
 ---
 
 **Note**: Always verify configuration and functionality thoroughly in a test environment before deploying to production.
