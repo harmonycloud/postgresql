@@ -1,5 +1,7 @@
 # PostgreSQL Database Service
 
+**English** | [中文](README_zh.md)
+
 ## Description
 
 PostgreSQL is a powerful open-source object-relational database system with more than 30 years of active development, known for reliability, robustness, and performance. This service builds on PostgreSQL to deliver enterprise-grade, highly available, and high-performance database capabilities.
