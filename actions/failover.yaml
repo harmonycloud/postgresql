@@ -10,7 +10,7 @@ spec:
   supportedBaselines:
     - "postgresql-master-slave"
     - "postgresql-master-slave-active"
-  necessary: {}
+  necessary: []
   steps:
     - name: getSyncSlaveName
       output:
