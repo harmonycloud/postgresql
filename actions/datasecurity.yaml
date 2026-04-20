@@ -8,5 +8,5 @@ metadata:
 spec:
   baselineType: "NormalAction"
   actionType: "datasecurity"
-  necessary:
+  necessary: []
   steps: []
