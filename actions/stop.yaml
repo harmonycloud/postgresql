@@ -7,7 +7,6 @@ metadata:
 spec:
   baselineType: "NormalAction"
   actionType: "stop"
-  necessary: []
   necessary: {}
   steps:
     - name: stop
