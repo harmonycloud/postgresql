@@ -46,7 +46,7 @@ placeholder:
     name-zh: "请输入存储大小"
   - name: "Please select storage"
     name-zh: "请选择存储"
-  - name: "Enter your admin password"
+  - name: "Please Enter your AdminPassword password"
     name-zh: "请输入管理员账户密码"
   - name: "Please enter the IP of the Slave node"
     name-zh: "请输入从节点的IP地址"
