@@ -50,7 +50,7 @@ spec:
         ],
         "pattern": "^[A-Za-z0-9~_./%^+=:\\-\\[\\]]*$",
         "description": "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] : \"",
-        "placeholder": "Please Enter your AdminPassword password"
+        "placeholder": "Please Enter your Administrator password"
       }
     version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
     locale: '{"type":"enum","label":"Locale","options":"en_US.UTF-8,zh_CN.UTF-8,zh_TW.UTF-8","required":true,"description":"Please enter the locale","placeholder":"Please enter the locale","default":"zh_CN.UTF-8"}'
