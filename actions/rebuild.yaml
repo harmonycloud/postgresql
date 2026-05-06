@@ -49,11 +49,12 @@ spec:
       cmd:
         command:
           - |
+            set -euo pipefail
             {{- $runningPods := splitList " " .Step.getRunningPod.output }}
             {{- $runningPod := "" }}
             {{- if gt (len $runningPods) 0 }}
             {{- $runningPod = index $runningPods 0 }}
-            kubectl exec {{ $runningPod }} -n {{ .Globe.Namespace }} -c postgres -- bash  -c "curl -s http://{{ .Necessary.slavePodIP }}:8008/patroni | jq ."
+            kubectl exec {{ $runningPod }} -n {{ .Globe.Namespace }} -c postgres -- bash -c "set -euo pipefail; curl -fsS --connect-timeout 3 --max-time 10 http://{{ .Necessary.slavePodIP }}:8008/patroni | jq -e 'select((.role | type == \"string\" and length > 0) and (.state | type == \"string\" and length > 0))'"
             {{- else }}
             echo "no running pod"
             exit 1
@@ -65,16 +66,17 @@ spec:
       cmd:
         command:
           - |
+            set -euo pipefail
             {{- if eq .Step.getMasterName.output "" }}
             echo "master not found"
             exit 1
             {{- end }}
-            {{- if eq .Step.patroniStatus.output.role "master" }}
+            {{- if or (eq .Step.patroniStatus.output.role "master") (eq .Step.patroniStatus.output.role "primary") }}
             echo "pod is master"
             exit 1
             {{- end }}
             {{- if or ( not (hasKey .Step.patroniStatus.output "pause") ) ( and (hasKey .Step.patroniStatus.output "pause") (eq .Step.patroniStatus.output.pause false ))}}
-            curl -s -X POST http://{{ .Necessary.slavePodIP }}:8008/reinitialize -d '{"force": {{ .Necessary.force }}}'
+            curl -fsS --connect-timeout 3 --max-time 10 -X POST http://{{ .Necessary.slavePodIP }}:8008/reinitialize -d '{"force": {{ .Necessary.force }}}'
             {{- else }}
             echo "switchover is paused"
             exit 1
@@ -83,6 +85,7 @@ spec:
       cmd:
         command:
          - |
+           set -euo pipefail
            REBUILD_JSON='{"type":"http","output":"json","path":{"state":"state"},"handler":"http://{{ .Necessary.slavePodIP }}:8008/patroni"}'
            REBUILD_JSON_BASE64=$(echo $REBUILD_JSON | base64 -w 0)
            kubectl annotate mid {{ .Globe.MiddlewareName }} -n {{ .Globe.Namespace }} middleware.cn/rebuild=$REBUILD_JSON_BASE64 --overwrite=true
