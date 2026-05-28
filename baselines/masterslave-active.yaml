@@ -47,13 +47,25 @@ spec:
       exposed: true
     - name: pre-pgsql-affinity
       parameters:
-        podAntiAffinityTopologKey: "kubernetes.io/hostname"
+        podAntiAffinityTopologKey: "topology.kubernetes.io/zone"
         podAntiAffinity: "hard"
-        nodeAffinity: {}
+        disableHostnameTopologySpread: true
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: topology.kubernetes.io/zone
+                    operator: NotIn
+                    values:
+                      - zoneC
       exposed: true
     - name: pre-pgsql-tolerations
       parameters:
-        tolerations: []
+        tolerations:
+          - effect: NoSchedule
+            key: harm.cn/type
+            operator: Equal
+            value: active-active
       exposed: true
   parameters:
     archiveCommandMsg: "if [ $(cat /home/postgres/postgres.yml | grep '{{`{{`}}pg_name{{`}}`}}-' | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{`{{`}}archive_path{{`}}`}} && mkdir -p {{`{{`}}archive_path{{`}}`}}/archive_status ; find {{`{{`}}archive_path{{`}}`}} -type f {{`{{`}}archive_retention_time{{`}}`}} -exec rm -f {} \\;;cp %p {{`{{`}}archive_path{{`}}`}}/%f);else /bin/true; fi"
@@ -204,33 +216,6 @@ spec:
         volumeSource:
           hostPath:
             path: /usr/share/zoneinfo/Asia/Shanghai
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-            - matchExpressions:
-                - key: topology.kubernetes.io/zone
-                  operator: NotIn
-                  values:
-                    - zoneC
-    tolerations:
-      - effect: NoSchedule
-        key: harm.cn/type
-        operator: Equal
-        value: active-active
-    topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: topology.kubernetes.io/zone
-        whenUnsatisfiable: DoNotSchedule
-        labelSelector:
-          matchLabels:
-            cluster-name: "{{ .Globe.Name }}"
-      - maxSkew: 1
-        topologyKey: "kubernetes.io/hostname"
-        whenUnsatisfiable: DoNotSchedule
-        labelSelector:
-          matchLabels:
-            cluster-name: "{{ .Globe.Name }}"
     resources:
       limits:
         cpu: '"{{ .Necessary.resource.postgresql.limits.cpu }}"'
