@@ -5,7 +5,7 @@ metadata:
   annotations:
     baselineName: "MasterSlave Mode A-A"
     description: "MasterSlave Mode Baseline，incorporating core functionality and essential dependencies, is tailored for rapid deployment and fundamental application scenarios. It delivers stable and reliable performance, and is designed for ease of extension and maintenance."
-    active: "2"
+    active: "3"
 spec:
   operatorBaseline:
     name: postgresql-operator-standard
@@ -254,13 +254,25 @@ spec:
       exposed: true
     - name: pre-pgsql-affinity
       parameters:
-        podAntiAffinityTopologKey: "kubernetes.io/hostname"
+        podAntiAffinityTopologKey: "topology.kubernetes.io/zone"
         podAntiAffinity: "hard"
-        nodeAffinity: {}
+        disableHostnameTopologySpread: true
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: topology.kubernetes.io/zone
+                    operator: NotIn
+                    values:
+                      - zoneC
       exposed: true
     - name: pre-pgsql-tolerations
       parameters:
-        tolerations: []
+        tolerations:
+          - effect: NoSchedule
+            key: harm.cn/type
+            operator: Equal
+            value: active-active
       exposed: true
   parameters:
     archiveCommandMsg: "if [ $(cat /home/postgres/postgres.yml | grep '{{`{{`}}pg_name{{`}}`}}-' | tail -n 1 | rev | cut -c -1) -lt 2 ];then (test ! -d {{`{{`}}archive_path{{`}}`}} && mkdir -p {{`{{`}}archive_path{{`}}`}}/archive_status ; find {{`{{`}}archive_path{{`}}`}} -type f {{`{{`}}archive_retention_time{{`}}`}} -exec rm -f {} \\;;cp %p {{`{{`}}archive_path{{`}}`}}/%f);else /bin/true; fi"
@@ -305,13 +317,6 @@ spec:
         volumeSource:
           hostPath:
             path: /usr/share/zoneinfo/Asia/Shanghai
-    topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: "kubernetes.io/hostname"
-        whenUnsatisfiable: ScheduleAnyway
-        labelSelector:
-          matchLabels:
-            cluster-name: "{{ .Globe.Name }}"
     resources:
       limits:
         cpu: '"{{ .Necessary.resource.postgresql.limits.cpu }}"'
