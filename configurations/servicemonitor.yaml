@@ -4,7 +4,7 @@ metadata:
   name: postgresql-servicemonitor
 spec:
   template: |
-    {{- if .Values.monitor.enableExporter }}
+    {{- if and (.Values.monitor.enableExporter) (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1") }}
     apiVersion: monitoring.coreos.com/v1
     kind: ServiceMonitor
     metadata:

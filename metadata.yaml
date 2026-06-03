@@ -39,6 +39,8 @@ changes: |
     2026.3.4: 适配 2.8.2
               修复clusterRole名称和helm不同的问题
               修复参数没有动态渲染的问题
+  2.8.2-1.0.1
+    2026.6.3: 修复postgresql-servicemonitor缺少APIVersions的判断
   2.8.2-1.1.0
     2026.4.7: 优化主从版实例数配置描述
   2.8.2-1.1.1
