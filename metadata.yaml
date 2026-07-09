@@ -1,7 +1,9 @@
 name: PostgreSQL # Middleware type
-version: 2.8.2-1.2.1 # Package version
+version: 2.9.0-1.0.0 # Package version
 app:
   version: # Supported middleware versions
+    - "16.13"
+    - "16.8"
     - "16.1"
     - "14.13"
     - "14.7"
@@ -47,6 +49,11 @@ changes: |
     2026.05.28: 支持齐商双活可用区调度配置
   2.8.2-1.2.1
     2026.07.07: 修复pod_service_account_name不一致的问题
+  2.9.0-1.0.0
+    2026.07.09: 适配 2.9.0
+                支持 PostgreSQL 16.8 和 16.13
+                升级 postgres-operator 至 v1.7.1-2.8.3，Spilo 至 v1.6.0-spilo
+                增加 operator kubeqps/kubeburst 启动参数
 dependencies:
   - component: kubernetes
     required: true

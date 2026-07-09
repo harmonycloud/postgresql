@@ -52,7 +52,7 @@ spec:
         "description": "Please enter a password consisting of English letters, numbers, or the special characters \"/ ~ % _ . ^ + = - [ ] : \"",
         "placeholder": "Please Enter your Administrator password"
       }
-    version: '{"type":"version","label":"version","required":true,"default":"14.7"}'
+    version: '{"type":"version","label":"version","required":true,"default":"16.13"}'
     locale: '{"type":"enum","label":"Locale","options":"en_US.UTF-8,zh_CN.UTF-8,zh_TW.UTF-8","required":true,"description":"Please enter the locale","placeholder":"Please enter the locale","default":"zh_CN.UTF-8"}'
     characterSet: '{"type":"enum","label":"Character Set","options":"UTF8","required":true,"description":"Please enter the character set","placeholder":"Please enter the character set","default":"UTF8"}'
   preActions:
@@ -266,7 +266,7 @@ spec:
       exposed: true
   parameters:
     archiveCommandMsg: "(test ! -d {{`{{`}}archive_path{{`}}`}} && mkdir -p {{`{{`}}archive_path{{`}}`}}/archive_status ; find {{`{{`}}archive_path{{`}}`}} -type f {{`{{`}}archive_retention_time{{`}}`}} -exec rm -f {} \\;;cp %p {{`{{`}}archive_path{{`}}`}}/%f)"
-    dockerImage: "{{ .Necessary.repository }}/spilo:v1.5.0-spilo"
+    dockerImage: "{{ .Necessary.repository }}/spilo:v1.6.0-spilo"
     exporterImage: "{{ .Necessary.repository }}/postgres-exporter:v0.17.1-1.0.0-exporter"
     imagePullPolicy: IfNotPresent
     teamId: harmonycloud

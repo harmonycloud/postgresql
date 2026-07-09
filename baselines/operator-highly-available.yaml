@@ -263,8 +263,10 @@ spec:
             - args:
                 - --lease-lock-name={{ .Globe.Name }}-postgresql-operator
                 - --lease-lock-namespace={{ .Globe.Namespace }}
+                - --kubeqps=50
+                - --kubeburst=100
               name: postgresql-operator
-              image: '{{ if ne .Globe.repository "" }}{{ .Globe.repository }}/{{ end }}{{ .Globe.project }}/postgres-operator:v1.7.1-2.8.2'
+              image: '{{ if ne .Globe.repository "" }}{{ .Globe.repository }}/{{ end }}{{ .Globe.project }}/postgres-operator:v1.7.1-2.8.3'
               imagePullPolicy: IfNotPresent
               env:
                 - name: POSTGRES_OPERATOR_CONFIGURATION_OBJECT
